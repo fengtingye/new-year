@@ -4597,87 +4597,241 @@ function updateMetadata(){
   }
 }
 
-/* ---------- 3. Built-In 30s Cinematic Web Audio Soundtrack (User Click Only) ---------- */
+/* ---------- 3. Warm Cinematic Felt-Piano + Velvet String Pad Film Score (F Major, Click-Only) ---------- */
 const soundEngine=(()=>{
-  let ctx=null, master=null, filter=null, delay=null, fb=null;
-  let enabled=false, userMuted=false, timer=null, noteCursor=0, pausedHidden=false;
+  let ctx=null, master=null, comp=null, warmEQ=null, masterLP=null, reverb=null;
+  let enabled=false, userMuted=false, timer=null, idleStep=0, lastPlayedIdx=-1, pausedHidden=false;
 
-  const ACT_NOTES={
-    heart:  [[739.99,0],[880,0],[587.33,293.66],[659.25,0]],
-    city:   [[587.33,293.66],[659.25,0],[739.99,246.94],[880,0],[739.99,196],[659.25,0],[587.33,220],[440,0]],
-    whale:  [[587.33,146.83],[880,293.66],[739.99,246.94],[659.25,220],[587.33,196],[739.99,293.66]],
-    climax: [[880,293.66],[1174.66,440],[987.77,369.99],[880,293.66],[739.99,246.94],[1174.66,440],[880,329.63],[739.99,293.66]],
-    finale: [[659.25,196],[587.33,220],[493.88,246.94],[440,146.83],[587.33,293.66],[0,0]]
+  // Warm F Major frequencies (cozy, nostalgic, intimate New Year mood)
+  const N={
+    C3:130.81, D3:146.83, E3:164.81, F3:174.61, G3:196.00, A3:220.00, Bb3:233.08,
+    C4:261.63, D4:293.66, E4:329.63, F4:349.23, G4:392.00, A4:440.00, Bb4:466.16,
+    C5:523.25, D5:587.33, E5:659.25, F5:698.46, G5:783.99, A5:880.00, Bb5:932.33, C6:1046.50
   };
-  const SPARKS=[587.33,659.25,739.99,880,1174.66];
+
+  // 30-second composed film score cues synced to exact animation moments (time in seconds)
+  // Each cue: { t, pad?, bass?, melody?, arp?, celesta?, dur? }
+  const SCORE=[
+    // Act 1 (0-5s): Silver Heart & Countdown — delicate felt piano in warm candlelight
+    {t:0.05, pad:[N.F3,N.C4,N.E4,N.A4], bass:N.F3, arp:[N.C4,N.E4,N.A4], melody:N.C5, dur:3.4},
+    {t:1.15, melody:N.A4, celesta:N.F5, dur:2.2},
+    {t:2.10, melody:N.G4, arp:[N.C4,N.F4], dur:2.2},
+    {t:3.10, pad:[N.D3,N.A3,N.C4,N.F4], bass:N.D3, melody:N.A4, arp:[N.A3,N.F4], dur:2.8},
+    {t:4.15, melody:N.G4, celesta:N.C5, dur:2.0},
+
+    // Act 2 (5-10s): Golden Koi & Lantern Canal — heartwarming lyrical melody
+    {t:5.00, pad:[N.Bb3,N.D4,N.F4,N.A4], bass:N.Bb3*0.5, arp:[N.D4,N.F4,N.A4], melody:N.F4, dur:3.2},
+    {t:5.85, melody:N.G4, dur:1.9},
+    {t:6.65, melody:N.A4, celesta:N.F5, dur:2.1},
+    {t:7.50, pad:[N.C3,N.G3,N.Bb3,N.E4], bass:N.C3, arp:[N.G3,N.C4,N.E4], melody:N.C5, dur:3.0},
+    {t:8.35, melody:N.Bb4, dur:1.8},
+    {t:9.15, melody:N.A4, arp:[N.C4,N.G4], celesta:N.G5, dur:2.2},
+
+    // Act 3 (10-16s): Giant Whale Breaching Over Moon — expansive warm strings & rising piano
+    {t:10.10, pad:[N.F3,N.A3,N.C4,N.E4], bass:N.F3*0.5, arp:[N.C4,N.F4,N.A4], melody:N.C5, dur:3.8},
+    {t:11.10, melody:N.D5, celesta:N.A5, dur:2.2},
+    {t:12.05, pad:[N.D3,N.A3,N.E4,N.F4], bass:N.D3, arp:[N.A3,N.D4,N.F4], melody:N.F5, dur:3.4},
+    {t:13.10, melody:N.E5, dur:2.1},
+    {t:14.05, pad:[N.G3*0.5,N.D4,N.F4,N.Bb4], bass:N.G3*0.5, arp:[N.D4,N.G4,N.Bb4], melody:N.D5, dur:3.2},
+    {t:15.05, pad:[N.C3,N.G3,N.Bb3,N.D4], bass:N.C3, arp:[N.G3,N.Bb3,N.C4,N.E4], melody:N.C5, dur:2.8},
+
+    // Act 4 (16-24s): Name in Fireworks & 2027 Climax — radiant heartwarming swell
+    {t:16.05, pad:[N.Bb3*0.5,N.F3,N.A3,N.D4], bass:N.Bb3*0.5, arp:[N.F3,N.Bb3,N.D4,N.F4,N.A4], melody:N.F5, celesta:N.A5, dur:3.6},
+    {t:17.10, melody:N.E5, arp:[N.C4,N.G4], dur:2.2},
+    {t:17.85, pad:[N.C3,N.G3,N.C4,N.E4], bass:N.C3, arp:[N.G3,N.C4,N.E4,N.G4,N.C5], melody:N.G5, celesta:N.C6, dur:3.6},
+    {t:19.00, pad:[N.A3*0.5,N.E3,N.A3,N.C4], bass:N.A3*0.5, arp:[N.E4,N.A4,N.C5], melody:N.E5, dur:3.0},
+    {t:20.10, pad:[N.D3,N.A3,N.C4,N.F4], bass:N.D3, arp:[N.A3,N.D4,N.F4], melody:N.D5, celesta:N.A5, dur:3.0},
+    {t:21.25, melody:N.C5, arp:[N.F4,N.A4], dur:2.4},
+    {t:22.30, pad:[N.G3*0.5,N.D4,N.F4,N.Bb4], bass:N.G3*0.5, arp:[N.D4,N.G4,N.Bb4], melody:N.A4, celesta:N.F5, dur:3.2},
+    {t:23.45, pad:[N.C3,N.G3,N.Bb3,N.E4], bass:N.C3, arp:[N.G3,N.Bb3,N.E4], melody:N.G4, dur:2.8},
+
+    // Act 5 (24-30s): Dual Whales & Ending Promise — tender lingering home cadence (Fmaj9)
+    {t:24.65, pad:[N.Bb3*0.5,N.F3,N.A3,N.D4], bass:N.Bb3*0.5, arp:[N.F3,N.A3,N.D4], melody:N.A4, dur:3.4},
+    {t:25.85, melody:N.G4, celesta:N.C5, dur:2.4},
+    {t:26.85, pad:[N.C3,N.G3,N.Bb3,N.D4], bass:N.C3, arp:[N.G3,N.C4,N.D4], melody:N.G4, dur:3.0},
+    {t:27.95, pad:[N.F3,N.C4,N.G4,N.A4], bass:N.F3*0.5, arp:[N.C4,N.F4,N.G4,N.A4,N.C5], melody:N.F5, celesta:N.A5, dur:4.6}
+  ];
+
+  // Cozy cover nocturne progression when user enables music on home screen
+  const IDLE_CHORDS=[
+    {pad:[N.F3,N.C4,N.E4,N.A4], arp:[N.F3,N.C4,N.E4,N.A4], mel:N.C5},
+    {pad:[N.D3,N.A3,N.C4,N.F4], arp:[N.D3,N.A3,N.C4,N.F4], mel:N.A4},
+    {pad:[N.Bb3*0.5,N.F3,N.A3,N.D4], arp:[N.F3,N.Bb3,N.D4,N.F4], mel:N.G4},
+    {pad:[N.C3,N.G3,N.Bb3,N.E4], arp:[N.C3,N.G3,N.C4,N.E4], mel:N.A4}
+  ];
+  const SPARKS=[N.F5,N.G5,N.A5,N.C6,N.D5];
+
+  function createWarmImpulse(ac){
+    const len=Math.floor(ac.sampleRate*2.6);
+    const buf=ac.createBuffer(2,len,ac.sampleRate);
+    for(let ch=0;ch<2;ch++){
+      const d=buf.getChannelData(ch);
+      let lp=0;
+      for(let i=0;i<len;i++){
+        const env=Math.pow(1-i/len,2.65);
+        const white=Math.random()*2-1;
+        // Soft low-passed diffuse hall tail (zero metallic ringing)
+        lp=lp*0.72+white*0.28;
+        d[i]=lp*env*(ch===0?0.34:0.32);
+      }
+    }
+    return buf;
+  }
 
   function ensure(){
     if(ctx) return true;
     const AC=window.AudioContext||window.webkitAudioContext;
     if(!AC) return false;
     ctx=new AC();
+
     master=ctx.createGain();
     master.gain.setValueAtTime(0.0001,ctx.currentTime);
-    filter=ctx.createBiquadFilter();
-    filter.type='lowpass';
-    filter.frequency.setValueAtTime(2600,ctx.currentTime);
 
-    const dry=ctx.createGain();dry.gain.setValueAtTime(0.82,ctx.currentTime);
-    delay=ctx.createDelay(1.0);delay.delayTime.setValueAtTime(0.42,ctx.currentTime);
-    fb=ctx.createGain();fb.gain.setValueAtTime(0.28,ctx.currentTime);
-    const wet=ctx.createGain();wet.gain.setValueAtTime(0.36,ctx.currentTime);
+    comp=ctx.createDynamicsCompressor();
+    comp.threshold.setValueAtTime(-16,ctx.currentTime);
+    comp.knee.setValueAtTime(18,ctx.currentTime);
+    comp.ratio.setValueAtTime(3.5,ctx.currentTime);
+    comp.attack.setValueAtTime(0.02,ctx.currentTime);
+    comp.release.setValueAtTime(0.25,ctx.currentTime);
 
-    filter.connect(dry);dry.connect(master);
-    filter.connect(delay);delay.connect(fb);fb.connect(delay);delay.connect(wet);wet.connect(master);
+    warmEQ=ctx.createBiquadFilter();
+    warmEQ.type='peaking';
+    warmEQ.frequency.setValueAtTime(310,ctx.currentTime);
+    warmEQ.Q.setValueAtTime(0.8,ctx.currentTime);
+    warmEQ.gain.setValueAtTime(2.6,ctx.currentTime);
+
+    masterLP=ctx.createBiquadFilter();
+    masterLP.type='lowpass';
+    masterLP.frequency.setValueAtTime(2200,ctx.currentTime);
+    masterLP.Q.setValueAtTime(0.55,ctx.currentTime);
+
+    const dry=ctx.createGain();dry.gain.setValueAtTime(0.76,ctx.currentTime);
+    const wet=ctx.createGain();wet.gain.setValueAtTime(0.54,ctx.currentTime);
+
+    try{
+      reverb=ctx.createConvolver();
+      reverb.buffer=createWarmImpulse(ctx);
+      masterLP.connect(dry);dry.connect(warmEQ);
+      masterLP.connect(reverb);reverb.connect(wet);wet.connect(warmEQ);
+    }catch(_){
+      masterLP.connect(warmEQ);
+    }
+
+    warmEQ.connect(comp);
+    comp.connect(master);
     master.connect(ctx.destination);
     return true;
   }
 
-  function tone(freq, startAt, dur, vol, warmPad){
-    if(!ctx||!filter||freq<=0) return;
+  // Instrument 1: Warm Felt Upright Piano (acoustic warmth via decaying filter & subtle detune)
+  function playFeltPiano(freq, startAt, dur, vol){
+    if(!ctx||!masterLP||freq<=0) return;
+    const lp=ctx.createBiquadFilter();
+    lp.type='lowpass';
+    lp.frequency.setValueAtTime(Math.min(2800,freq*5.2),startAt);
+    lp.frequency.exponentialRampToValueAtTime(Math.max(360,freq*1.35),startAt+dur*0.85);
+    lp.Q.setValueAtTime(0.6,startAt);
+
     const g=ctx.createGain();
     g.gain.setValueAtTime(0.0001,startAt);
-    g.gain.linearRampToValueAtTime(vol,startAt+(warmPad?0.24:0.032));
+    g.gain.linearRampToValueAtTime(vol,startAt+0.022);
+    g.gain.exponentialRampToValueAtTime(vol*0.42,startAt+0.42);
     g.gain.exponentialRampToValueAtTime(0.0001,startAt+dur);
 
-    const o1=ctx.createOscillator();
-    o1.type='sine';o1.frequency.setValueAtTime(freq,startAt);
-    o1.connect(g);
+    // Dual slightly detuned fundamentals for cozy wooden resonance
+    const o1=ctx.createOscillator();o1.type='sine';o1.frequency.setValueAtTime(freq,startAt);
+    const o2=ctx.createOscillator();o2.type='triangle';o2.frequency.setValueAtTime(freq*1.0012,startAt);
+    const g2=ctx.createGain();g2.gain.setValueAtTime(0.24,startAt);
 
-    const og=ctx.createGain();
-    og.gain.setValueAtTime(vol*(warmPad?0.12:0.17),startAt);
-    og.gain.exponentialRampToValueAtTime(0.0001,startAt+dur*0.58);
-    const o2=ctx.createOscillator();
-    o2.type='triangle';o2.frequency.setValueAtTime(freq*(warmPad?1.5:2),startAt);
-    o2.connect(og);
+    // Soft 2nd harmonic warmth
+    const o3=ctx.createOscillator();o3.type='sine';o3.frequency.setValueAtTime(freq*2,startAt);
+    const g3=ctx.createGain();g3.gain.setValueAtTime(0.18,startAt);
+    g3.gain.exponentialRampToValueAtTime(0.0001,startAt+dur*0.48);
 
-    g.connect(filter);og.connect(filter);
-    o1.start(startAt);o2.start(startAt);
-    o1.stop(startAt+dur+0.06);o2.stop(startAt+dur*0.65+0.06);
+    o1.connect(lp);
+    o2.connect(g2);g2.connect(lp);
+    o3.connect(g3);g3.connect(lp);
+    lp.connect(g);g.connect(masterLP);
+
+    o1.start(startAt);o2.start(startAt);o3.start(startAt);
+    const stopAt=startAt+dur+0.08;
+    o1.stop(stopAt);o2.stop(stopAt);o3.stop(stopAt);
   }
 
-  function pickAct(t){
-    if(view!=='play') return ACT_NOTES.city;
-    if(t<4.8) return ACT_NOTES.heart;
-    if(t<10.2) return ACT_NOTES.city;
-    if(t<15.8) return ACT_NOTES.whale;
-    if(t<24.8) return ACT_NOTES.climax;
-    return ACT_NOTES.finale;
+  // Instrument 2: Velvet Breathing String Pad
+  function playWarmPad(freqs, startAt, dur, vol){
+    if(!ctx||!masterLP||!freqs||!freqs.length) return;
+    const lp=ctx.createBiquadFilter();
+    lp.type='lowpass';lp.frequency.setValueAtTime(920,startAt);
+
+    const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,startAt);
+    g.gain.linearRampToValueAtTime(vol,startAt+Math.min(0.85,dur*0.32));
+    g.gain.exponentialRampToValueAtTime(0.0001,startAt+dur);
+
+    lp.connect(g);g.connect(masterLP);
+    const per=1/freqs.length;
+    freqs.forEach((f,i)=>{
+      const o=ctx.createOscillator();
+      o.type=i%2===0?'sine':'triangle';
+      o.frequency.setValueAtTime(f*(i%2===0?0.9985:1.0018),startAt);
+      const og=ctx.createGain();og.gain.setValueAtTime(per,startAt);
+      o.connect(og);og.connect(lp);
+      o.start(startAt);o.stop(startAt+dur+0.1);
+    });
   }
 
-  function schedule(){
-    if(!enabled||!ctx||document.hidden) return;
-    const t=typeof time==='number'?time:0;
-    const seq=pickAct(t);
-    const pair=seq[noteCursor%seq.length];
-    noteCursor++;
+  // Instrument 3: Delicate Music-Box Celesta Sparkle
+  function playCelesta(freq, startAt, dur, vol){
+    if(!ctx||!masterLP||freq<=0) return;
+    const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,startAt);
+    g.gain.linearRampToValueAtTime(vol,startAt+0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001,startAt+dur);
+    const o=ctx.createOscillator();o.type='sine';o.frequency.setValueAtTime(freq,startAt);
+    o.connect(g);g.connect(masterLP);
+    o.start(startAt);o.stop(startAt+dur+0.05);
+  }
+
+  function triggerCue(cue){
+    if(!ctx||!enabled||document.hidden) return;
+    const now=ctx.currentTime+0.02;
+    const dur=cue.dur||2.6;
+    if(cue.pad) playWarmPad(cue.pad,now,dur*1.18,0.13);
+    if(cue.bass) playFeltPiano(cue.bass,now,dur*1.1,0.16);
+    if(cue.arp){
+      cue.arp.forEach((f,i)=>playFeltPiano(f,now+i*0.095,dur*0.85,0.105));
+    }
+    if(cue.melody) playFeltPiano(cue.melody,now+0.03,dur,0.22);
+    if(cue.celesta) playCelesta(cue.celesta,now+0.07,dur*0.75,0.065);
+  }
+
+  function syncScoreToTime(t){
+    if(!enabled||!ctx||document.hidden||view!=='play') return;
+    for(let i=0;i<SCORE.length;i++){
+      if(i>lastPlayedIdx && t>=SCORE[i].t && t-SCORE[i].t<0.6){
+        lastPlayedIdx=i;
+        triggerCue(SCORE[i]);
+      }
+    }
+  }
+
+  function resetCursorForTime(t){
+    lastPlayedIdx=-1;
+    for(let i=0;i<SCORE.length;i++){
+      if(SCORE[i].t<t-0.08) lastPlayedIdx=i;
+    }
+  }
+
+  function scheduleIdle(){
+    if(!enabled||!ctx||document.hidden||view==='play') return;
+    const c=IDLE_CHORDS[idleStep%IDLE_CHORDS.length];
+    idleStep++;
     const now=ctx.currentTime+0.04;
-    const isClimax=view==='play' && t>=15.8 && t<24.8;
-    const isWhale=view==='play' && t>=10.2 && t<15.8;
-    if(pair[0]>0) tone(pair[0],now,isClimax?2.6:2.2,isClimax?0.24:0.19,false);
-    if(pair[1]>0) tone(pair[1],now+0.02,isWhale?3.6:2.8,isWhale?0.17:0.13,isWhale);
-    const interval=isClimax?680:(view==='play'&&t>=24.8?980:820);
-    timer=setTimeout(schedule,interval);
+    playWarmPad(c.pad,now,3.6,0.11);
+    c.arp.forEach((f,i)=>playFeltPiano(f,now+i*0.26,2.5,0.11));
+    playFeltPiano(c.mel,now+1.15,2.4,0.16);
+    timer=setTimeout(scheduleIdle,3100);
   }
 
   function syncBtn(){
@@ -4695,9 +4849,14 @@ const soundEngine=(()=>{
     const now=ctx.currentTime;
     master.gain.cancelScheduledValues(now);
     master.gain.setValueAtTime(Math.max(0.0001,master.gain.value),now);
-    master.gain.linearRampToValueAtTime(0.17,now+0.85);
-    if(timer) clearTimeout(timer);
-    schedule();
+    master.gain.linearRampToValueAtTime(0.26,now+0.95);
+    if(timer){clearTimeout(timer);timer=null}
+    if(view==='play'){
+      resetCursorForTime(time);
+      syncScoreToTime(time);
+    }else{
+      scheduleIdle();
+    }
     syncBtn();
     return true;
   }
@@ -4710,7 +4869,7 @@ const soundEngine=(()=>{
       const now=ctx.currentTime;
       master.gain.cancelScheduledValues(now);
       master.gain.setValueAtTime(Math.max(0.0001,master.gain.value),now);
-      master.gain.linearRampToValueAtTime(0.0001,now+0.38);
+      master.gain.linearRampToValueAtTime(0.0001,now+0.48);
     }
     syncBtn();
   }
@@ -4720,24 +4879,31 @@ const soundEngine=(()=>{
     else start(true);
   }
 
-  function onPlayStart(){
-    if(!userMuted && !enabled) start(false);
-    else if(enabled){
-      if(timer){clearTimeout(timer);timer=null}
-      schedule();
+  function onPlayStart(atTime){
+    resetCursorForTime(atTime||0);
+    if(timer){clearTimeout(timer);timer=null}
+    if(!userMuted && !enabled){
+      start(false);
+    }else if(enabled){
+      syncScoreToTime(atTime||0);
     }
+  }
+
+  function onReturnHome(){
+    if(timer){clearTimeout(timer);timer=null}
+    if(enabled) scheduleIdle();
   }
 
   function spark(){
     if(!enabled||!ctx||document.hidden) return;
     const f=SPARKS[(Math.random()*SPARKS.length)|0];
-    tone(f,ctx.currentTime+0.02,1.25,0.09,false);
+    playCelesta(f,ctx.currentTime+0.02,1.5,0.085);
   }
 
   function flourish(){
     if(!enabled||!ctx||document.hidden) return;
-    const now=ctx.currentTime+0.04;
-    [293.66,440,587.33,739.99,880].forEach((f,i)=>tone(f,now+i*0.12,3.1,0.16,false));
+    const now=ctx.currentTime+0.03;
+    [N.F3,N.C4,N.F4,N.A4,N.C5,N.F5].forEach((f,i)=>playFeltPiano(f,now+i*0.09,3.2,0.14));
   }
 
   function onVisibility(hidden){
@@ -4753,14 +4919,14 @@ const soundEngine=(()=>{
       if(ctx.state==='suspended') ctx.resume().catch(()=>{});
       const now=ctx.currentTime;
       master.gain.cancelScheduledValues(now);
-      master.gain.linearRampToValueAtTime(0.17,now+0.55);
-      schedule();
+      master.gain.linearRampToValueAtTime(0.26,now+0.6);
+      if(view!=='play') scheduleIdle();
     }
   }
 
   return {
     get isPlaying(){return enabled},
-    start,stop,toggle,onPlayStart,spark,flourish,onVisibility
+    start,stop,toggle,onPlayStart,onReturnHome,syncScoreToTime,resetCursorForTime,spark,flourish,onVisibility
   };
 })();
 
@@ -4908,6 +5074,7 @@ function halt(){
 function idle(){
   resetRig(false);
   halt();time=0;climaxPlayed=false;sync();state('home');
+  soundEngine.onReturnHome();
   if(engine) engine.clearExtras();
   const t0=performance.now();lastFrame=0;
   function idleFrame(n){
@@ -4949,6 +5116,7 @@ function tick(n){
   if(view!=='play'||!engine) return;
   monitorFps(n);
   time=clamp((n-start)/1000,0,clip);
+  soundEngine.syncScoreToTime(time);
   if(!climaxPlayed && time>=16.2 && time<18){
     climaxPlayed=true;
     soundEngine.flourish();
@@ -4967,7 +5135,7 @@ function begin(at=0){
   if(time<16) climaxPlayed=false;
   if(time===0) engine.clearExtras();
   state('play');sync();
-  soundEngine.onPlayStart();
+  soundEngine.onPlayStart(time);
   start=performance.now()-time*1000;
   prevTickMs=performance.now();
   engine.draw(time);
@@ -5044,6 +5212,7 @@ function connect(){
     const prev=view==='play';
     if(!dragging&&prev) stop();
     resetRig(false);time=Number($('seek').value);
+    soundEngine.resetCursorForTime(time);
     if(engine) engine.draw(time);
     sync();
     if(prev) begin(time);
