@@ -1,0 +1,2524 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#060d1f">
+  <meta name="format-detection" content="telephone=no, email=no">
+  <title>跨年祝福｜愿新岁安暖，星河长明</title>
+  <meta name="description" content="点亮夜空烟花，收下这份温暖的跨年祝福。点击屏幕任意位置可燃放烟花，愿新的一年平安顺遂、万事可期。">
+  <meta itemprop="name" content="跨年祝福｜愿新岁安暖，星河长明">
+  <meta itemprop="description" content="点亮夜空烟花，收下这份温暖的跨年祝福。轻触屏幕燃放烟花，共迎新年。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="跨年祝福｜愿新岁安暖，星河长明">
+  <meta property="og:description" content="点亮夜空烟花，收下这份温暖的跨年祝福。轻触屏幕燃放烟花，共迎新年。">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="跨年祝福｜愿新岁安暖，星河长明">
+  <meta name="twitter:description" content="点亮夜空烟花，收下这份温暖的跨年祝福。轻触屏幕燃放烟花，共迎新年。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23071026'/%3E%3Cpath d='M32 10l4.6 17.4L54 32l-17.4 4.6L32 54l-4.6-17.4L10 32l17.4-4.6z' fill='%23f4d58d'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg-zenith: #050a18;
+      --bg-mid: #0a1633;
+      --bg-horizon: #16284c;
+      --bg-warm-haze: rgba(236, 179, 98, 0.14);
+      --gold-light: #fff4d6;
+      --gold-main: #f3d186;
+      --gold-deep: #c9943d;
+      --ivory: #f8f2e6;
+      --ivory-soft: #ddd4c3;
+      --muted: #b0bacf;
+      --surface: rgba(8, 17, 38, 0.56);
+      --surface-strong: rgba(10, 20, 44, 0.78);
+      --border-gold: rgba(243, 209, 134, 0.24);
+      --border-gold-strong: rgba(243, 209, 134, 0.5);
+      --shadow-soft: 0 14px 40px rgba(2, 6, 18, 0.45);
+      --font-serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "NSimSun", Georgia, "Times New Roman", serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      min-height: 100%;
+      overflow-x: hidden;
+      overflow-x: clip;
+      background-color: var(--bg-zenith);
+      color: var(--ivory);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Decorative Fixed Sky Layers */
+    .sky-scene {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 90% 42% at 50% 96%, rgba(235, 174, 92, 0.16) 0%, rgba(196, 134, 68, 0.05) 45%, transparent 75%),
+        radial-gradient(circle at 82% 16%, rgba(246, 224, 170, 0.12) 0%, rgba(145, 177, 228, 0.04) 24%, transparent 52%),
+        linear-gradient(180deg, var(--bg-zenith) 0%, #081229 36%, var(--bg-mid) 68%, var(--bg-horizon) 92%, #0c1730 100%);
+    }
+
+    .sky-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+      display: block;
+    }
+
+    /* Moon */
+    .moon-wrap {
+      position: fixed;
+      top: calc(var(--safe-top) + clamp(54px, 8vh, 88px));
+      right: calc(var(--safe-right) + clamp(18px, 7vw, 76px));
+      width: clamp(54px, 14vw, 88px);
+      height: clamp(54px, 14vw, 88px);
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.94;
+    }
+
+    .moon-wrap::before {
+      content: "";
+      position: absolute;
+      inset: -55%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(252, 232, 180, 0.22) 0%, rgba(243, 209, 134, 0.08) 42%, transparent 72%);
+    }
+
+    .moon-svg {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: block;
+      filter: drop-shadow(0 0 14px rgba(255, 236, 186, 0.35));
+    }
+
+    /* City Skyline Silhouette */
+    .skyline-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 2;
+      pointer-events: none;
+      overflow: hidden;
+      height: clamp(118px, 22vh, 210px);
+    }
+
+    .skyline-wrap::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 62%;
+      background: linear-gradient(180deg, rgba(5, 10, 24, 0) 0%, rgba(5, 10, 24, 0.72) 64%, rgba(4, 8, 19, 0.94) 100%);
+    }
+
+    .skyline-svg {
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      width: max(100%, 720px);
+      height: 100%;
+      display: block;
+    }
+
+    .win-soft {
+      fill: #f6d48a;
+      opacity: 0.42;
+    }
+
+    .win-warm {
+      fill: #ffe8b8;
+      opacity: 0.62;
+    }
+
+    .win-dim {
+      fill: #d8a75c;
+      opacity: 0.26;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .win-breathe-a {
+        animation: windowGlow 7.5s ease-in-out infinite;
+      }
+
+      .win-breathe-b {
+        animation: windowGlow 10.5s ease-in-out infinite 2.4s;
+      }
+
+      .win-breathe-c {
+        animation: windowGlow 8.8s ease-in-out infinite 4.2s;
+      }
+    }
+
+    @keyframes windowGlow {
+      0%, 100% {
+        opacity: 0.24;
+      }
+      50% {
+        opacity: 0.76;
+      }
+    }
+
+    /* Main Layout Stage */
+    .stage {
+      position: relative;
+      z-index: 3;
+      min-height: 100vh;
+      min-height: 100dvh;
+      width: 100%;
+      max-width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding:
+        max(14px, var(--safe-top))
+        max(16px, var(--safe-right))
+        max(18px, var(--safe-bottom))
+        max(16px, var(--safe-left));
+      gap: clamp(12px, 2.4vh, 24px);
+    }
+
+    /* Top Header Bar */
+    .top-bar {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .season-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(8, 17, 38, 0.44);
+      border: 1px solid rgba(243, 209, 134, 0.2);
+      color: var(--gold-main);
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      line-height: 1.2;
+      white-space: nowrap;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .season-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold-main);
+      box-shadow: 0 0 8px rgba(243, 209, 134, 0.8);
+      flex-shrink: 0;
+    }
+
+    .music-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 40px;
+      min-width: 44px;
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-gold);
+      background: var(--surface);
+      color: var(--ivory);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      white-space: nowrap;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+    }
+
+    .music-btn:hover {
+      background: rgba(18, 33, 68, 0.75);
+      border-color: var(--border-gold-strong);
+    }
+
+    .music-btn.is-playing {
+      border-color: rgba(243, 209, 134, 0.65);
+      background: rgba(243, 209, 134, 0.14);
+      color: var(--gold-light);
+    }
+
+    .music-icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .sound-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+      width: 12px;
+      justify-content: center;
+    }
+
+    .sound-bars span {
+      display: block;
+      width: 2px;
+      border-radius: 2px;
+      background: currentColor;
+      height: 4px;
+      transition: height 0.2s ease;
+    }
+
+    .music-btn.is-playing .sound-bars span:nth-child(1) {
+      height: 7px;
+    }
+
+    .music-btn.is-playing .sound-bars span:nth-child(2) {
+      height: 12px;
+    }
+
+    .music-btn.is-playing .sound-bars span:nth-child(3) {
+      height: 9px;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .music-btn.is-playing .sound-bars span:nth-child(1) {
+        animation: barPulse 1.1s ease-in-out infinite;
+      }
+      .music-btn.is-playing .sound-bars span:nth-child(2) {
+        animation: barPulse 0.9s ease-in-out infinite 0.18s;
+      }
+      .music-btn.is-playing .sound-bars span:nth-child(3) {
+        animation: barPulse 1.25s ease-in-out infinite 0.34s;
+      }
+    }
+
+    @keyframes barPulse {
+      0%, 100% {
+        transform: scaleY(0.45);
+      }
+      50% {
+        transform: scaleY(1);
+      }
+    }
+
+    /* Central Content Area */
+    .content {
+      width: 100%;
+      max-width: 520px;
+      margin: auto 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: clamp(16px, 2.8vh, 28px);
+    }
+
+    .hero-block {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(8px, 1.4vh, 14px);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--gold-main);
+      font-size: 0.78rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      opacity: 0.92;
+    }
+
+    .eyebrow-line {
+      width: 24px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(243, 209, 134, 0.75), transparent);
+    }
+
+    .eyebrow-star {
+      width: 10px;
+      height: 10px;
+      fill: var(--gold-main);
+    }
+
+    /* Artistic Year Numeral */
+    .year-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 12px;
+      isolation: isolate;
+    }
+
+    .year-wrap::before {
+      content: "";
+      position: absolute;
+      inset: -24% -28%;
+      z-index: -1;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(243, 209, 134, 0.2) 0%, rgba(201, 148, 61, 0.06) 46%, transparent 72%);
+      pointer-events: none;
+    }
+
+    .year-num {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(4.1rem, 19vw, 6.8rem);
+      font-weight: 700;
+      line-height: 0.98;
+      letter-spacing: 0.08em;
+      padding-left: 0.08em;
+      font-variant-numeric: lining-nums tabular-nums;
+      color: var(--gold-main);
+      filter: drop-shadow(0 8px 24px rgba(235, 184, 88, 0.26));
+      transition: transform 0.6s ease;
+    }
+
+    @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+      .year-num {
+        background: linear-gradient(180deg, #fffaf0 0%, #fae3ad 38%, #dfa84f 74%, #f7e1a8 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        -webkit-text-stroke: 0.7px rgba(255, 246, 222, 0.36);
+      }
+    }
+
+    .year-wrap.is-celebrating .year-num {
+      filter: drop-shadow(0 0 28px rgba(248, 217, 142, 0.48)) drop-shadow(0 6px 18px rgba(212, 152, 62, 0.32));
+    }
+
+    .greeting-title {
+      margin: 0;
+      max-width: 100%;
+      font-family: var(--font-serif);
+      font-size: clamp(1.55rem, 6.2vw, 2.35rem);
+      font-weight: 600;
+      line-height: 1.35;
+      letter-spacing: 0.08em;
+      color: var(--ivory);
+      text-shadow: 0 2px 16px rgba(5, 10, 24, 0.72);
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      text-wrap: balance;
+    }
+
+    .recipient-name {
+      color: var(--gold-light);
+    }
+
+    /* Blessing Card */
+    .blessing-card {
+      width: 100%;
+      max-width: 440px;
+      padding: clamp(14px, 2.4vh, 20px) clamp(16px, 4.5vw, 24px);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      border: 1px solid var(--border-gold);
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .blessing-text {
+      margin: 0;
+      min-height: 3.4em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(0.94rem, 3.7vw, 1.05rem);
+      line-height: 1.75;
+      letter-spacing: 0.04em;
+      white-space: pre-line;
+      color: var(--ivory);
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.42s ease, transform 0.42s ease;
+    }
+
+    .blessing-text.is-fading {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .blessing-text {
+        transition: opacity 0.25s ease;
+      }
+      .blessing-text.is-fading {
+        transform: none;
+      }
+    }
+
+    .from-line {
+      margin: 0;
+      max-width: 100%;
+      padding-top: 8px;
+      border-top: 1px solid rgba(243, 209, 134, 0.16);
+      width: 100%;
+      font-family: var(--font-serif);
+      font-size: clamp(0.86rem, 3.4vw, 0.96rem);
+      letter-spacing: 0.08em;
+      color: var(--gold-main);
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    /* Countdown & Arrival Section */
+    .countdown-section {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .countdown-label {
+      margin: 0;
+      font-size: clamp(0.8rem, 3.2vw, 0.9rem);
+      letter-spacing: 0.14em;
+      color: var(--ivory-soft);
+      text-shadow: 0 1px 10px rgba(5, 10, 24, 0.75);
+    }
+
+    .countdown-grid {
+      width: 100%;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      gap: clamp(8px, 2.2vw, 12px);
+    }
+
+    .time-box {
+      flex: 1 1 0;
+      min-width: 0;
+      max-width: 98px;
+      padding: clamp(10px, 1.8vh, 14px) 6px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border-gold);
+      box-shadow: 0 8px 24px rgba(2, 6, 18, 0.36);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .time-val {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 6.2vw, 2.05rem);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: 0.04em;
+      font-variant-numeric: lining-nums tabular-nums;
+      color: var(--gold-light);
+    }
+
+    .time-unit {
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+    }
+
+    /* New Year Arrival Plaque (replaces expired countdown on Jan 1) */
+    .arrival-plaque {
+      width: 100%;
+      padding: clamp(14px, 2.2vh, 18px) 18px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, rgba(243, 209, 134, 0.14) 0%, rgba(10, 20, 44, 0.64) 55%, rgba(243, 209, 134, 0.1) 100%);
+      border: 1px solid rgba(243, 209, 134, 0.36);
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .arrival-heading {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(1rem, 4vw, 1.16rem);
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      color: var(--gold-light);
+    }
+
+    .arrival-sub {
+      margin: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      column-gap: 6px;
+      row-gap: 2px;
+      font-size: clamp(0.82rem, 3.2vw, 0.9rem);
+      line-height: 1.5;
+      letter-spacing: 0.06em;
+      color: var(--ivory-soft);
+    }
+
+    .arrival-sub-seg {
+      white-space: nowrap;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    /* Bottom Action Area */
+    .actions-bar {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .tap-hint {
+      margin: 0;
+      font-size: 0.78rem;
+      letter-spacing: 0.1em;
+      color: var(--ivory-soft);
+      opacity: 0.84;
+      text-shadow: 0 1px 8px rgba(4, 8, 19, 0.85);
+    }
+
+    .btn-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 12px 14px;
+      border-radius: var(--radius-pill);
+      font-family: inherit;
+      font-size: clamp(0.88rem, 3.5vw, 0.96rem);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.18s ease, background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .action-btn:active {
+      transform: scale(0.97);
+    }
+
+    .action-btn svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+    }
+
+    .btn-primary {
+      border: 1px solid rgba(255, 244, 214, 0.55);
+      background: linear-gradient(135deg, #f5d892 0%, #dfb059 100%);
+      color: #161006;
+      box-shadow: 0 8px 24px rgba(235, 184, 88, 0.28);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #fae2a6 0%, #e6ba66 100%);
+      box-shadow: 0 10px 28px rgba(235, 184, 88, 0.36);
+    }
+
+    .btn-secondary {
+      border: 1px solid var(--border-gold-strong);
+      background: var(--surface-strong);
+      color: var(--ivory);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 8px 24px rgba(2, 6, 18, 0.42);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(18, 33, 68, 0.88);
+      border-color: rgba(243, 209, 134, 0.72);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .action-btn:active {
+        transform: none;
+      }
+    }
+
+    /* Focus Indicators */
+    :where(button, input, a):focus-visible {
+      outline: 2px solid var(--gold-light);
+      outline-offset: 3px;
+    }
+
+    /* Toast Notification */
+    .toast-region {
+      position: fixed;
+      top: calc(var(--safe-top) + 64px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      width: min(calc(100% - 32px), 380px);
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .toast-pill {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      background: rgba(10, 21, 46, 0.92);
+      border: 1px solid rgba(243, 209, 134, 0.45);
+      color: var(--gold-light);
+      font-size: 0.86rem;
+      line-height: 1.4;
+      box-shadow: 0 12px 32px rgba(2, 6, 18, 0.55);
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .toast-pill.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .toast-pill {
+        transform: none;
+        transition: opacity 0.2s ease;
+      }
+    }
+
+    /* Native Modal Dialog for Manual Copy Fallback */
+    dialog.copy-dialog {
+      margin: auto;
+      width: min(calc(100% - 32px), 400px);
+      max-width: calc(100% - 32px);
+      padding: 22px 20px 20px;
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(243, 209, 134, 0.4);
+      background: linear-gradient(180deg, #0d1a38 0%, #081126 100%);
+      color: var(--ivory);
+      box-shadow: 0 22px 60px rgba(2, 5, 16, 0.72);
+    }
+
+    dialog.copy-dialog:modal {
+      overscroll-behavior: contain;
+    }
+
+    dialog.copy-dialog::backdrop {
+      background: rgba(3, 7, 18, 0.72);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .dialog-title {
+      margin: 0 0 8px;
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--gold-light);
+    }
+
+    .dialog-desc {
+      margin: 0 0 14px;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      color: var(--ivory-soft);
+    }
+
+    .dialog-url-input {
+      display: block;
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(243, 209, 134, 0.42);
+      background: rgba(4, 10, 24, 0.86);
+      color: #faf2e2;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      margin-bottom: 16px;
+      resize: none;
+      word-break: break-all;
+      overflow-y: auto;
+    }
+
+    .dialog-url-input::selection {
+      background: rgba(243, 209, 134, 0.36);
+      color: #fffaf0;
+    }
+
+    .dialog-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 0;
+    }
+
+    .dialog-btn {
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: var(--radius-pill);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .dialog-btn-select {
+      border: 1px solid rgba(243, 209, 134, 0.5);
+      background: rgba(243, 209, 134, 0.16);
+      color: var(--gold-light);
+    }
+
+    .dialog-btn-close {
+      border: 1px solid rgba(255, 244, 214, 0.55);
+      background: linear-gradient(135deg, #f5d892 0%, #dfb059 100%);
+      color: #161006;
+    }
+
+    /* Visually Hidden Utility */
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    /* Compact Phone Portrait (360px / short screens) */
+    @media (max-width: 375px) {
+      .stage {
+        gap: 12px;
+      }
+
+      .action-btn {
+        padding: 11px 10px;
+        gap: 6px;
+        font-size: 0.86rem;
+      }
+
+      .blessing-card {
+        padding: 13px 14px;
+      }
+
+      .blessing-text {
+        min-height: 3.1em;
+      }
+    }
+
+    /* Mobile Landscape & Short Viewport Adaptation */
+    @media (orientation: landscape) and (max-height: 540px) {
+      .stage {
+        padding-top: max(10px, var(--safe-top));
+        padding-bottom: max(12px, var(--safe-bottom));
+        gap: 8px;
+      }
+
+      .moon-wrap {
+        right: auto;
+        left: clamp(134px, 27vw, 232px);
+        top: calc(var(--safe-top) + 10px);
+        width: 40px;
+        height: 40px;
+        opacity: 0.86;
+      }
+
+      .skyline-wrap {
+        height: 88px;
+      }
+
+      .top-bar {
+        max-width: 820px;
+      }
+
+      .content {
+        max-width: 820px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+        grid-template-areas:
+          "hero blessing"
+          "hero countdown";
+        align-items: center;
+        column-gap: 22px;
+        row-gap: 8px;
+      }
+
+      .hero-block {
+        grid-area: hero;
+        gap: 5px;
+      }
+
+      .year-num {
+        font-size: clamp(3.2rem, 11vh, 4.5rem);
+      }
+
+      .greeting-title {
+        font-size: clamp(1.22rem, 4.6vh, 1.72rem);
+      }
+
+      .blessing-card {
+        grid-area: blessing;
+        max-width: none;
+        padding: 10px 16px;
+        gap: 6px;
+      }
+
+      .blessing-text {
+        min-height: 2.7em;
+        font-size: 0.88rem;
+        line-height: 1.58;
+      }
+
+      .countdown-section {
+        grid-area: countdown;
+        max-width: none;
+        gap: 6px;
+      }
+
+      .time-box {
+        padding: 7px 6px;
+      }
+
+      .time-val {
+        font-size: 1.32rem;
+      }
+
+      .arrival-plaque {
+        padding: 9px 14px;
+        gap: 4px;
+      }
+
+      .actions-bar {
+        max-width: 430px;
+        gap: 6px;
+      }
+
+      .tap-hint {
+        font-size: 0.74rem;
+      }
+
+      .action-btn {
+        min-height: 42px;
+        padding: 9px 14px;
+      }
+    }
+
+    /* Desktop Generous Framing */
+    @media (min-width: 768px) and (min-height: 640px) {
+      .stage {
+        padding-top: 26px;
+        padding-bottom: 30px;
+      }
+
+      .content {
+        max-width: 560px;
+        gap: 26px;
+      }
+
+      .blessing-card,
+      .countdown-section,
+      .actions-bar {
+        max-width: 480px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Deep Blue Night Sky Background -->
+  <div class="sky-scene" aria-hidden="true"></div>
+
+  <!-- Twinkling Stars, Floating Light Motes & Interactive Fireworks Canvas -->
+  <canvas id="sky-canvas" class="sky-canvas" aria-hidden="true"></canvas>
+
+  <!-- Crescent Moon SVG -->
+  <div class="moon-wrap" aria-hidden="true">
+    <svg class="moon-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="moonGrad" x1="20" y1="12" x2="82" y2="88" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#fffdf5"/>
+          <stop offset="55%" stop-color="#fae5b3"/>
+          <stop offset="100%" stop-color="#e4be73"/>
+        </linearGradient>
+      </defs>
+      <path d="M62.5 14.5C43.2 17.8 29 35.1 30.8 54.8C32.5 73.7 48.2 87.8 66.8 87.4C73.4 87.2 79.6 85.2 84.8 81.9C77.5 89.2 67.3 93.5 56 93.2C33.8 92.6 16.3 74.1 16.9 51.9C17.5 29.7 36 12.2 58.2 12.8C59.7 12.9 61.1 13.5 62.5 14.5Z" fill="url(#moonGrad)"/>
+      <circle cx="38" cy="54" r="3.4" fill="#e0b96e" opacity="0.22"/>
+      <circle cx="48" cy="70" r="2.2" fill="#e0b96e" opacity="0.18"/>
+      <circle cx="42" cy="36" r="1.8" fill="#ffffff" opacity="0.28"/>
+    </svg>
+  </div>
+
+  <!-- City Skyline Silhouette with Warm Lights -->
+  <div class="skyline-wrap" aria-hidden="true">
+    <svg class="skyline-svg" viewBox="0 0 1440 240" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="horizonGlow" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#f3c578" stop-opacity="0"/>
+          <stop offset="68%" stop-color="#e8b263" stop-opacity="0.14"/>
+          <stop offset="100%" stop-color="#0a142a" stop-opacity="0.35"/>
+        </linearGradient>
+      </defs>
+
+      <!-- Warm City Horizon Glow -->
+      <rect x="0" y="60" width="1440" height="180" fill="url(#horizonGlow)"/>
+
+      <!-- Distant City Silhouette Layer -->
+      <path d="M0,240 L0,168 L34,168 L34,142 L68,142 L68,160 L108,160 L108,124 L144,124 L144,152 L192,152 L192,110 L226,110 L226,136 L278,136 L278,98 L314,98 L314,132 L362,132 L362,148 L416,148 L416,112 L462,112 L462,144 L518,144 L518,104 L548,104 L548,130 L604,130 L604,146 L660,146 L660,118 L704,118 L704,140 L768,140 L768,106 L812,106 L812,138 L868,138 L868,150 L924,150 L924,114 L968,114 L968,142 L1022,142 L1022,96 L1058,96 L1058,130 L1116,130 L1116,146 L1168,146 L1168,112 L1214,112 L1214,140 L1272,140 L1272,122 L1318,122 L1318,152 L1376,152 L1376,134 L1440,134 L1440,240 Z" fill="#0c1936" opacity="0.88"/>
+
+      <!-- Foreground Architectural Skyline (spire offset off-center to keep hint text clear) -->
+      <path d="M0,240 L0,182 L46,182 L46,154 L84,154 L84,174 L126,174 L126,136 L166,136 L166,166 L210,166 L210,144 L248,144 L248,176 L302,176 L302,128 L334,128 L334,118 L348,118 L348,128 L374,128 L374,168 L434,168 L434,148 L478,148 L478,176 L526,176 L526,142 L552,142 L552,114 L558,114 L558,82 L562,82 L562,114 L568,114 L568,142 L592,142 L592,166 L636,166 L636,150 L682,150 L682,176 L726,176 L726,166 L776,166 L776,176 L832,176 L832,144 L882,144 L882,170 L940,170 L940,132 L986,132 L986,164 L1042,164 L1042,120 L1082,120 L1082,158 L1138,158 L1138,174 L1188,174 L1188,138 L1234,138 L1234,168 L1292,168 L1292,148 L1338,148 L1338,176 L1392,176 L1392,158 L1440,158 L1440,240 Z" fill="#060d1f"/>
+
+      <!-- Slender Tower Lantern Glow (offset left-of-center) -->
+      <circle cx="560" cy="82" r="2.1" fill="#f7da95" opacity="0.78"/>
+      <circle cx="560" cy="106" r="4.6" fill="#060d1f"/>
+      <circle cx="560" cy="106" r="2.2" fill="#f5d284" opacity="0.6"/>
+
+      <!-- Warm Building Windows (Balanced across mobile portrait and desktop width) -->
+      <g>
+        <rect x="54" y="164" width="5" height="6" class="win-soft"/>
+        <rect x="65" y="164" width="5" height="6" class="win-dim"/>
+        <rect x="54" y="176" width="5" height="6" class="win-warm win-breathe-a"/>
+        <rect x="136" y="148" width="5" height="7" class="win-warm"/>
+        <rect x="147" y="148" width="5" height="7" class="win-soft"/>
+        <rect x="136" y="162" width="5" height="7" class="win-dim"/>
+        <rect x="147" y="162" width="5" height="7" class="win-warm win-breathe-b"/>
+        <rect x="220" y="154" width="6" height="6" class="win-soft"/>
+        <rect x="232" y="154" width="6" height="6" class="win-dim"/>
+        <rect x="312" y="140" width="6" height="7" class="win-warm"/>
+        <rect x="324" y="140" width="6" height="7" class="win-soft win-breathe-c"/>
+        <rect x="342" y="140" width="6" height="7" class="win-dim"/>
+        <rect x="312" y="154" width="6" height="7" class="win-soft"/>
+        <rect x="324" y="154" width="6" height="7" class="win-warm"/>
+        <rect x="342" y="154" width="6" height="7" class="win-soft"/>
+        <rect x="354" y="154" width="6" height="7" class="win-dim"/>
+        <rect x="444" y="158" width="5" height="6" class="win-warm win-breathe-a"/>
+        <rect x="456" y="158" width="5" height="6" class="win-soft"/>
+        <rect x="536" y="152" width="5" height="6" class="win-warm"/>
+        <rect x="546" y="152" width="5" height="6" class="win-soft win-breathe-b"/>
+        <rect x="572" y="152" width="5" height="6" class="win-warm"/>
+        <rect x="536" y="164" width="5" height="6" class="win-dim"/>
+        <rect x="572" y="164" width="5" height="6" class="win-soft"/>
+        <rect x="604" y="174" width="5" height="5" class="win-warm win-breathe-c"/>
+        <rect x="615" y="174" width="5" height="5" class="win-soft"/>
+        <rect x="646" y="160" width="5" height="6" class="win-warm"/>
+        <rect x="658" y="160" width="5" height="6" class="win-soft win-breathe-b"/>
+        <rect x="670" y="160" width="5" height="6" class="win-dim"/>
+        <rect x="646" y="172" width="5" height="6" class="win-soft"/>
+        <rect x="658" y="172" width="5" height="6" class="win-warm"/>
+        <rect x="738" y="175" width="5" height="5" class="win-soft"/>
+        <rect x="752" y="175" width="5" height="5" class="win-dim"/>
+        <rect x="842" y="154" width="6" height="6" class="win-warm"/>
+        <rect x="854" y="154" width="6" height="6" class="win-soft win-breathe-a"/>
+        <rect x="866" y="154" width="6" height="6" class="win-dim"/>
+        <rect x="842" y="166" width="6" height="6" class="win-soft"/>
+        <rect x="854" y="166" width="6" height="6" class="win-warm"/>
+        <rect x="950" y="144" width="5" height="7" class="win-warm"/>
+        <rect x="962" y="144" width="5" height="7" class="win-soft win-breathe-c"/>
+        <rect x="973" y="144" width="5" height="7" class="win-dim"/>
+        <rect x="950" y="158" width="5" height="7" class="win-soft"/>
+        <rect x="962" y="158" width="5" height="7" class="win-warm"/>
+        <rect x="1052" y="132" width="6" height="7" class="win-warm win-breathe-b"/>
+        <rect x="1064" y="132" width="6" height="7" class="win-soft"/>
+        <rect x="1052" y="146" width="6" height="7" class="win-soft"/>
+        <rect x="1064" y="146" width="6" height="7" class="win-dim"/>
+        <rect x="1198" y="150" width="5" height="7" class="win-warm"/>
+        <rect x="1210" y="150" width="5" height="7" class="win-soft win-breathe-a"/>
+        <rect x="1302" y="160" width="5" height="6" class="win-soft"/>
+        <rect x="1314" y="160" width="5" height="6" class="win-warm"/>
+        <rect x="1402" y="168" width="5" height="6" class="win-dim"/>
+      </g>
+
+      <!-- Subtle Horizon Light Line -->
+      <line x1="0" y1="216" x2="1440" y2="216" stroke="#f3d186" stroke-opacity="0.1" stroke-width="1"/>
+    </svg>
+  </div>
+
+  <!-- Interactive Page Foreground -->
+  <div class="stage" id="stage">
+    <header class="top-bar">
+      <div class="season-badge" id="season-badge">
+        <span class="season-dot" aria-hidden="true"></span>
+        <span id="season-badge-text">跨年之夜</span>
+      </div>
+
+      <button type="button" class="music-btn" id="music-btn">
+        <span class="sound-bars" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+        <span id="music-btn-label">开启轻音</span>
+      </button>
+    </header>
+
+    <main class="content">
+      <section class="hero-block" aria-labelledby="greeting-title">
+        <div class="eyebrow" aria-hidden="true">
+          <span class="eyebrow-line"></span>
+          <svg class="eyebrow-star" viewBox="0 0 16 16">
+            <path d="M8 0l2.1 5.9L16 8l-5.9 2.1L8 16l-2.1-5.9L0 8l5.9-2.1z"/>
+          </svg>
+          <span id="eyebrow-text">岁序更新</span>
+          <svg class="eyebrow-star" viewBox="0 0 16 16">
+            <path d="M8 0l2.1 5.9L16 8l-5.9 2.1L8 16l-2.1-5.9L0 8l5.9-2.1z"/>
+          </svg>
+          <span class="eyebrow-line"></span>
+        </div>
+
+        <div class="year-wrap" id="year-wrap">
+          <p class="year-num" id="year-display" aria-label="新年年份">2027</p>
+        </div>
+
+        <h1 class="greeting-title" id="greeting-title">新年快乐</h1>
+      </section>
+
+      <section class="blessing-card" aria-label="新年祝福语">
+        <p class="blessing-text" id="blessing-text">愿新的一年，三餐四季平稳安康，
+日常里常有微小的欢喜。</p>
+        <p class="from-line" id="from-line" hidden></p>
+      </section>
+
+      <section class="countdown-section" aria-label="跨年倒计时与新年状态">
+        <p class="countdown-label" id="countdown-label">距离新年零点还有</p>
+
+        <div class="countdown-grid" id="countdown-grid">
+          <div class="time-box" id="days-box" hidden>
+            <span class="time-val" id="cd-days">00</span>
+            <span class="time-unit">天</span>
+          </div>
+          <div class="time-box">
+            <span class="time-val" id="cd-hours">00</span>
+            <span class="time-unit">时</span>
+          </div>
+          <div class="time-box">
+            <span class="time-val" id="cd-minutes">00</span>
+            <span class="time-unit">分</span>
+          </div>
+          <div class="time-box">
+            <span class="time-val" id="cd-seconds">00</span>
+            <span class="time-unit">秒</span>
+          </div>
+        </div>
+
+        <div class="arrival-plaque" id="arrival-plaque" hidden>
+          <p class="arrival-heading" id="arrival-heading">新年已至 · 万象更新</p>
+          <p class="arrival-sub" id="arrival-sub">愿今岁胜旧年，微光常伴身旁</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="actions-bar">
+      <p class="tap-hint" id="tap-hint">轻触夜空任意位置，点亮一朵烟花</p>
+      <div class="btn-row">
+        <button type="button" class="action-btn btn-primary" id="bless-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/>
+          </svg>
+          <span>送出祝福</span>
+        </button>
+
+        <button type="button" class="action-btn btn-secondary" id="copy-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93"/>
+            <path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.07"/>
+          </svg>
+          <span>复制祝福链接</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Toast Status Container -->
+  <div class="toast-region" role="region" aria-label="状态提示">
+    <div class="toast-pill" id="toast-pill" hidden>
+      <span id="toast-text"></span>
+    </div>
+  </div>
+
+  <!-- Accessible Live Region Fallback -->
+  <div class="visually-hidden" id="live-announcer" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Manual Copy Fallback Dialog -->
+  <dialog class="copy-dialog" id="copy-dialog" closedby="any" aria-labelledby="copy-dialog-title">
+    <h1 class="dialog-title" id="copy-dialog-title">手动复制祝福链接</h1>
+    <p class="dialog-desc" id="copy-dialog-desc">当前浏览器暂不支持自动复制，请长按或选中下方链接复制后，发送给微信好友或朋友圈。</p>
+    <label for="manual-url-input" class="visually-hidden">当前祝福页面链接</label>
+    <textarea id="manual-url-input" class="dialog-url-input" rows="2" readonly autocomplete="off" spellcheck="false" aria-describedby="copy-dialog-desc"></textarea>
+    <form method="dialog" class="dialog-actions">
+      <button type="button" class="dialog-btn dialog-btn-select" id="dialog-select-btn">全选链接</button>
+      <button type="submit" class="dialog-btn dialog-btn-close" autofocus>我知道了</button>
+    </form>
+  </dialog>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+       * 1. Blessings Library (10 sincere, restrained New Year wishes)
+       * =================================================================== */
+      const BLESSINGS = [
+        '愿新的一年，三餐四季平稳安康，\n日常里常有微小的欢喜。',
+        '旧岁已尽，灯火可亲。\n愿你步履从容，所行之处皆有光亮。',
+        '祝你新岁平安顺遂，睡得安稳，\n笑得真心，爱与被爱皆有回响。',
+        '愿往后的日子，慢一点也无妨，\n每一步都踏实，每一程都自在。',
+        '新的一年，愿烦恼少些，顺心多些，\n身旁常有可说话的人。',
+        '愿你保有对生活的热忱，\n也拥有随时停下来歇一歇的底气。',
+        '岁序更新，万象渐暖。\n愿所念有归处，所盼如期而至。',
+        '祝你今年少些奔波与将就，\n多些清风、好天气和舒展的心情。',
+        '愿这一年的烟火与星光，\n照亮你认真生活的每一个日子。',
+        '新岁启封，愿家人安康，朋友常聚，\n你也始终忠于自己的心意。'
+      ];
+
+      /* =====================================================================
+       * 2. DOM References
+       * =================================================================== */
+      const canvas = document.getElementById('sky-canvas');
+      const ctx = canvas.getContext('2d', { alpha: true });
+      const seasonBadgeText = document.getElementById('season-badge-text');
+      const eyebrowText = document.getElementById('eyebrow-text');
+      const yearWrap = document.getElementById('year-wrap');
+      const yearDisplay = document.getElementById('year-display');
+      const greetingTitle = document.getElementById('greeting-title');
+      const blessingTextEl = document.getElementById('blessing-text');
+      const fromLineEl = document.getElementById('from-line');
+      const countdownLabel = document.getElementById('countdown-label');
+      const countdownGrid = document.getElementById('countdown-grid');
+      const daysBox = document.getElementById('days-box');
+      const cdDays = document.getElementById('cd-days');
+      const cdHours = document.getElementById('cd-hours');
+      const cdMinutes = document.getElementById('cd-minutes');
+      const cdSeconds = document.getElementById('cd-seconds');
+      const arrivalPlaque = document.getElementById('arrival-plaque');
+      const arrivalHeading = document.getElementById('arrival-heading');
+      const arrivalSub = document.getElementById('arrival-sub');
+      const tapHint = document.getElementById('tap-hint');
+      const blessBtn = document.getElementById('bless-btn');
+      const copyBtn = document.getElementById('copy-btn');
+      const musicBtn = document.getElementById('music-btn');
+      const musicBtnLabel = document.getElementById('music-btn-label');
+      const toastPill = document.getElementById('toast-pill');
+      const toastText = document.getElementById('toast-text');
+      const liveAnnouncer = document.getElementById('live-announcer');
+      const copyDialog = document.getElementById('copy-dialog');
+      const manualUrlInput = document.getElementById('manual-url-input');
+      const dialogSelectBtn = document.getElementById('dialog-select-btn');
+
+      /* =====================================================================
+       * 3. URL Parameter Sanitization & Safe Personalization
+       * =================================================================== */
+      function sanitizeParam(rawValue) {
+        if (typeof rawValue !== 'string') return '';
+        const cleaned = rawValue
+          .replace(/[\u0000-\u001F\u007F]/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+        if (!cleaned) return '';
+        const lower = cleaned.toLowerCase();
+        if (lower === 'undefined' || lower === 'null') return '';
+        return Array.from(cleaned).slice(0, 28).join('');
+      }
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const toName = sanitizeParam(urlParams.get('to'));
+      const fromName = sanitizeParam(urlParams.get('from'));
+
+      function renderPersonalization(displayYear) {
+        // Strictly use DOM nodes & textContent (never innerHTML) for XSS safety.
+        while (greetingTitle.firstChild) {
+          greetingTitle.removeChild(greetingTitle.firstChild);
+        }
+
+        if (toName) {
+          const recipientSpan = document.createElement('span');
+          recipientSpan.className = 'recipient-name';
+          recipientSpan.textContent = toName;
+          greetingTitle.appendChild(recipientSpan);
+          greetingTitle.appendChild(document.createTextNode('，新年快乐'));
+        } else {
+          greetingTitle.textContent = '新年快乐';
+        }
+
+        if (fromName) {
+          fromLineEl.textContent = '—— 来自 ' + fromName + ' 的祝福';
+          fromLineEl.hidden = false;
+        } else {
+          fromLineEl.textContent = '';
+          fromLineEl.hidden = true;
+        }
+
+        const pageTitle = toName
+          ? toName + '，' + displayYear + ' 新年快乐'
+          : displayYear + ' 跨年祝福｜新年快乐';
+        document.title = pageTitle;
+
+        const descText = toName
+          ? '致 ' + toName + '：愿 ' + displayYear + ' 年平安顺遂，星河长明。' + (fromName ? '来自 ' + fromName + ' 的新年祝福。' : '')
+          : '点亮夜空烟花，收下这份 ' + displayYear + ' 跨年祝福。轻触屏幕燃放烟花，愿新岁安暖。';
+
+        const metaSelectors = [
+          'meta[name="description"]',
+          'meta[property="og:description"]',
+          'meta[itemprop="description"]'
+        ];
+        metaSelectors.forEach(function (selector) {
+          const tag = document.querySelector(selector);
+          if (tag) tag.setAttribute('content', descText);
+        });
+
+        const titleMetaSelectors = [
+          'meta[property="og:title"]',
+          'meta[itemprop="name"]'
+        ];
+        titleMetaSelectors.forEach(function (selector) {
+          const tag = document.querySelector(selector);
+          if (tag) tag.setAttribute('content', pageTitle);
+        });
+      }
+
+      /* =====================================================================
+       * 4. Screen Reader & Toast Notifications
+       * =================================================================== */
+      let toastTimer = null;
+
+      function announce(message) {
+        if (!message) return;
+        if (typeof document.ariaNotify === 'function') {
+          try {
+            document.ariaNotify(message);
+          } catch (_) {
+            // Fallback to live region below
+          }
+        }
+        liveAnnouncer.textContent = '';
+        window.setTimeout(function () {
+          liveAnnouncer.textContent = message;
+        }, 30);
+      }
+
+      function showToast(message, durationMs) {
+        const delay = durationMs || 3000;
+        toastText.textContent = message;
+        toastPill.hidden = false;
+        window.requestAnimationFrame(function () {
+          toastPill.classList.add('is-visible');
+        });
+        announce(message);
+
+        if (toastTimer) {
+          window.clearTimeout(toastTimer);
+        }
+        toastTimer = window.setTimeout(function () {
+          toastPill.classList.remove('is-visible');
+          window.setTimeout(function () {
+            if (!toastPill.classList.contains('is-visible')) {
+              toastPill.hidden = true;
+            }
+          }, 260);
+        }, delay);
+      }
+
+      /* =====================================================================
+       * 5. Reduced Motion Preference & Visibility State
+       * =================================================================== */
+      const motionQuery = window.matchMedia
+        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+        : null;
+      let prefersReducedMotion = motionQuery ? motionQuery.matches : false;
+      let isPageHidden = document.hidden;
+
+      function updateMotionUI() {
+        if (prefersReducedMotion) {
+          tapHint.textContent = '轻触夜空可点亮柔和星光（已开启减少动态效果）';
+        } else {
+          tapHint.textContent = '轻触夜空任意位置，点亮一朵烟花';
+        }
+      }
+
+      updateMotionUI();
+
+      /* =====================================================================
+       * 6. Blessing Rotation
+       * =================================================================== */
+      let currentBlessingIndex = 0;
+      let blessingRotateTimer = null;
+      let blessingFadeTimer = null;
+
+      function setBlessing(nextIndex) {
+        if (nextIndex === currentBlessingIndex) return;
+        currentBlessingIndex = nextIndex;
+        blessingTextEl.classList.add('is-fading');
+        if (blessingFadeTimer) {
+          window.clearTimeout(blessingFadeTimer);
+        }
+        blessingFadeTimer = window.setTimeout(function () {
+          blessingTextEl.textContent = BLESSINGS[currentBlessingIndex];
+          blessingTextEl.classList.remove('is-fading');
+        }, prefersReducedMotion ? 160 : 320);
+      }
+
+      function showRandomBlessing() {
+        let nextIndex = currentBlessingIndex;
+        if (BLESSINGS.length > 1) {
+          while (nextIndex === currentBlessingIndex) {
+            nextIndex = Math.floor(Math.random() * BLESSINGS.length);
+          }
+        }
+        setBlessing(nextIndex);
+        restartBlessingRotation();
+      }
+
+      function stopBlessingRotation() {
+        if (blessingRotateTimer) {
+          window.clearInterval(blessingRotateTimer);
+          blessingRotateTimer = null;
+        }
+      }
+
+      function restartBlessingRotation() {
+        stopBlessingRotation();
+        if (isPageHidden) return;
+        blessingRotateTimer = window.setInterval(function () {
+          if (document.hidden) return;
+          const next = (currentBlessingIndex + 1) % BLESSINGS.length;
+          setBlessing(next);
+        }, 5800);
+      }
+
+      blessingTextEl.textContent = BLESSINGS[0];
+
+      /* =====================================================================
+       * 7. Date, Year & Real-Time Countdown Engine
+       * =================================================================== */
+      let activeMode = null; // 'countdown' | 'newyear'
+      let activeDisplayYear = null;
+      let countdownTimer = null;
+
+      function pad2(num) {
+        return num < 10 ? '0' + num : String(num);
+      }
+
+      function computeCalendarState(now) {
+        const year = now.getFullYear();
+        const month = now.getMonth(); // 0 = Jan, 11 = Dec
+        const day = now.getDate();
+
+        if (month === 0 && day === 1) {
+          return {
+            mode: 'newyear',
+            displayYear: year,
+            isNewYearsEve: false,
+            diffMs: 0
+          };
+        }
+
+        const targetYear = year + 1;
+        const targetTime = new Date(targetYear, 0, 1, 0, 0, 0, 0).getTime();
+        const diffMs = Math.max(0, targetTime - now.getTime());
+        const isNewYearsEve = month === 11 && day === 31;
+
+        return {
+          mode: 'countdown',
+          displayYear: targetYear,
+          isNewYearsEve: isNewYearsEve,
+          diffMs: diffMs
+        };
+      }
+
+      function applyCalendarState(now) {
+        const state = computeCalendarState(now);
+        const prevMode = activeMode;
+        const yearChanged = activeDisplayYear !== state.displayYear;
+
+        activeMode = state.mode;
+        activeDisplayYear = state.displayYear;
+
+        if (yearChanged) {
+          yearDisplay.textContent = String(state.displayYear);
+          yearDisplay.setAttribute('aria-label', state.displayYear + '年');
+          renderPersonalization(state.displayYear);
+        }
+
+        if (state.mode === 'newyear') {
+          seasonBadgeText.textContent = '岁启新章';
+          eyebrowText.textContent = '新年已至';
+          yearWrap.classList.add('is-celebrating');
+          countdownLabel.hidden = true;
+          countdownGrid.hidden = true;
+          arrivalPlaque.hidden = false;
+          arrivalHeading.textContent = state.displayYear + ' 新年已至 · 万象更新';
+          while (arrivalSub.firstChild) {
+            arrivalSub.removeChild(arrivalSub.firstChild);
+          }
+          const dateSeg = document.createElement('span');
+          dateSeg.className = 'arrival-sub-seg';
+          dateSeg.textContent = state.displayYear + '年1月1日';
+          const dotSeg = document.createElement('span');
+          dotSeg.setAttribute('aria-hidden', 'true');
+          dotSeg.textContent = '·';
+          const wishSeg = document.createElement('span');
+          wishSeg.className = 'arrival-sub-seg';
+          wishSeg.textContent = '愿今岁胜旧年，微光常伴';
+          arrivalSub.appendChild(dateSeg);
+          arrivalSub.appendChild(dotSeg);
+          arrivalSub.appendChild(wishSeg);
+
+          if (prevMode === 'countdown') {
+            onMidnightReached(state.displayYear);
+          }
+          return;
+        }
+
+        // Countdown mode
+        yearWrap.classList.remove('is-celebrating');
+        countdownLabel.hidden = false;
+        countdownGrid.hidden = false;
+        arrivalPlaque.hidden = true;
+
+        const totalSec = Math.ceil(state.diffMs / 1000);
+        const days = Math.floor(totalSec / 86400);
+        const hours = Math.floor((totalSec % 86400) / 3600);
+        const minutes = Math.floor((totalSec % 3600) / 60);
+        const seconds = totalSec % 60;
+
+        if (days > 0) {
+          seasonBadgeText.textContent = '静候新岁';
+          eyebrowText.textContent = '共赴新程';
+          countdownLabel.textContent = '距离 ' + state.displayYear + ' 年新年还有';
+          daysBox.hidden = false;
+          cdDays.textContent = String(days);
+        } else {
+          seasonBadgeText.textContent = state.isNewYearsEve ? '跨年之夜' : '岁末倒数';
+          eyebrowText.textContent = '岁序更新';
+          countdownLabel.textContent = '距离 ' + state.displayYear + ' 年零点还有';
+          daysBox.hidden = true;
+        }
+
+        cdHours.textContent = pad2(hours);
+        cdMinutes.textContent = pad2(minutes);
+        cdSeconds.textContent = pad2(seconds);
+      }
+
+      function scheduleCountdownTick() {
+        if (countdownTimer) {
+          window.clearTimeout(countdownTimer);
+          countdownTimer = null;
+        }
+        const now = new Date();
+        applyCalendarState(now);
+        const msToNextSecond = Math.max(60, 1000 - now.getMilliseconds() + 18);
+        countdownTimer = window.setTimeout(scheduleCountdownTick, msToNextSecond);
+      }
+
+      /* =====================================================================
+       * 8. Canvas Engine: Twinkling Stars, Light Motes & Fireworks
+       * =================================================================== */
+      const FIREWORK_PALETTES = [
+        ['#fff8e1', '#f9db8f', '#e5a94c'], // Champagne Gold
+        ['#fffbf0', '#f7e6c0', '#e6c178'], // Warm Ivory Gold
+        ['#fff4e0', '#f8c896', '#e8a258'], // Warm Amber Gold
+        ['#fff0f4', '#f7bccb', '#e78fa6'], // Soft Blush Pink
+        ['#eef8ff', '#b9dff8', '#86c0ec']  // Pale Celestial Blue
+      ];
+
+      let viewW = window.innerWidth;
+      let viewH = window.innerHeight;
+      let dpr = 1;
+      let stars = [];
+      let motes = [];
+      let rockets = [];
+      let particles = [];
+      let flashes = [];
+      let rafId = null;
+      let lastFrameTime = 0;
+      let nextAutoFireworkAt = 0;
+      let salvoTimeouts = [];
+
+      function getMaxParticles() {
+        if (prefersReducedMotion) return 80;
+        const lowCore = navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4;
+        return lowCore ? 260 : 420;
+      }
+
+      function initBackdropElements() {
+        const area = viewW * viewH;
+        const starCount = Math.max(42, Math.min(115, Math.round(area / 7200)));
+        const moteCount = Math.max(12, Math.min(28, Math.round(area / 28000)));
+
+        stars = [];
+        for (let i = 0; i < starCount; i++) {
+          stars.push({
+            x: Math.random() * viewW,
+            y: Math.random() * viewH * 0.78,
+            radius: 0.55 + Math.random() * 1.25,
+            baseAlpha: 0.22 + Math.random() * 0.55,
+            speed: 0.35 + Math.random() * 0.85,
+            phase: Math.random() * Math.PI * 2,
+            tint: Math.random() < 0.35 ? '#f8e2b0' : (Math.random() < 0.25 ? '#cfe4fb' : '#fffaf0')
+          });
+        }
+
+        motes = [];
+        for (let i = 0; i < moteCount; i++) {
+          motes.push({
+            x: Math.random() * viewW,
+            y: Math.random() * viewH,
+            radius: 0.9 + Math.random() * 1.5,
+            vy: 6 + Math.random() * 11,
+            vx: -3 + Math.random() * 6,
+            swayPhase: Math.random() * Math.PI * 2,
+            swayAmp: 4 + Math.random() * 8,
+            alpha: 0.1 + Math.random() * 0.22
+          });
+        }
+      }
+
+      function resizeCanvas() {
+        viewW = window.innerWidth;
+        viewH = window.innerHeight;
+        const rawDpr = window.devicePixelRatio || 1;
+        const capDpr = (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ? 1.5 : 2;
+        dpr = Math.min(rawDpr, capDpr);
+
+        canvas.width = Math.max(1, Math.round(viewW * dpr));
+        canvas.height = Math.max(1, Math.round(viewH * dpr));
+        canvas.style.width = viewW + 'px';
+        canvas.style.height = viewH + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        initBackdropElements();
+        if (prefersReducedMotion) {
+          drawFrame(0, performance.now());
+        }
+      }
+
+      function pickPalette() {
+        return FIREWORK_PALETTES[Math.floor(Math.random() * FIREWORK_PALETTES.length)];
+      }
+
+      function spawnBurst(x, y, options) {
+        const opts = options || {};
+        const palette = opts.palette || pickPalette();
+        const maxParticles = getMaxParticles();
+
+        // Trim oldest particles if approaching budget so framerate stays silky
+        const desiredCount = prefersReducedMotion
+          ? 16
+          : (opts.count || (38 + Math.floor(Math.random() * 22)));
+
+        if (particles.length + desiredCount > maxParticles) {
+          const overflow = particles.length + desiredCount - maxParticles;
+          particles.splice(0, Math.min(overflow, particles.length));
+        }
+
+        const scale = opts.scale || 1;
+        const styleRoll = Math.random();
+        const isRing = !prefersReducedMotion && styleRoll < 0.28;
+        const isWillow = !prefersReducedMotion && styleRoll >= 0.28 && styleRoll < 0.56;
+
+        flashes.push({
+          x: x,
+          y: y,
+          radius: (prefersReducedMotion ? 22 : 42) * scale,
+          alpha: prefersReducedMotion ? 0.3 : 0.56,
+          color: palette[1],
+          life: 0,
+          maxLife: prefersReducedMotion ? 0.72 : 0.46
+        });
+
+        for (let i = 0; i < desiredCount; i++) {
+          const angle = isRing
+            ? (i / desiredCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.08
+            : Math.random() * Math.PI * 2;
+
+          let speed;
+          if (prefersReducedMotion) {
+            speed = (22 + Math.random() * 34) * scale;
+          } else if (isRing) {
+            speed = (112 + Math.random() * 26) * scale;
+          } else if (isWillow) {
+            speed = (55 + Math.random() * 124) * scale;
+          } else {
+            speed = (48 + Math.random() * 138) * scale;
+          }
+
+          const color = palette[Math.floor(Math.random() * palette.length)];
+          particles.push({
+            x: x,
+            y: y,
+            trail: [{ x: x, y: y }],
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            drag: prefersReducedMotion ? 0.94 : (isWillow ? 0.958 : 0.968),
+            gravity: prefersReducedMotion ? 8 : (isWillow ? 62 : 44),
+            size: (prefersReducedMotion ? 1.6 : (1.4 + Math.random() * 1.45)) * Math.min(scale, 1.25),
+            color: color,
+            life: 0,
+            maxLife: prefersReducedMotion
+              ? (1.15 + Math.random() * 0.5)
+              : (isWillow ? (1.55 + Math.random() * 0.78) : (1.18 + Math.random() * 0.65)),
+            twinkle: !prefersReducedMotion && Math.random() < 0.42,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+
+        // Warm glowing core sparks for normal mode
+        if (!prefersReducedMotion && desiredCount >= 32) {
+          const coreCount = 14;
+          for (let j = 0; j < coreCount; j++) {
+            const angle = (j / coreCount) * Math.PI * 2 + Math.random() * 0.28;
+            const speed = (28 + Math.random() * 44) * scale;
+            particles.push({
+              x: x,
+              y: y,
+              trail: [{ x: x, y: y }],
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed,
+              drag: 0.95,
+              gravity: 26,
+              size: 1.45,
+              color: palette[0],
+              life: 0,
+              maxLife: 0.76 + Math.random() * 0.26,
+              twinkle: false,
+              phase: 0
+            });
+          }
+        }
+
+        if (audioEngine.isPlaying && opts.withChime) {
+          audioEngine.playSparkChime();
+        }
+      }
+
+      function pickFramingTarget() {
+        const useLeft = Math.random() < 0.5;
+        const tx = useLeft
+          ? viewW * (0.12 + Math.random() * 0.24)
+          : viewW * (0.64 + Math.random() * 0.24);
+        const ty = viewH * (0.12 + Math.random() * 0.24);
+        return { x: tx, y: ty };
+      }
+
+      function launchAutoRocket(targetX, targetY, scale) {
+        if (prefersReducedMotion) {
+          spawnBurst(targetX, targetY, { scale: 0.85 });
+          return;
+        }
+        const drift = (Math.random() - 0.5) * 56;
+        const startX = Math.max(24, Math.min(viewW - 24, targetX + drift));
+        const startY = viewH - 36;
+        const duration = 0.58 + Math.random() * 0.24;
+        const palette = pickPalette();
+
+        rockets.push({
+          startX: startX,
+          startY: startY,
+          x: startX,
+          y: startY,
+          trail: [{ x: startX, y: startY }],
+          curve: (Math.random() - 0.5) * 32,
+          targetX: targetX,
+          targetY: targetY,
+          elapsed: 0,
+          duration: duration,
+          palette: palette,
+          scale: scale || (0.88 + Math.random() * 0.3)
+        });
+      }
+
+      function clearSalvoTimeouts() {
+        salvoTimeouts.forEach(function (id) {
+          window.clearTimeout(id);
+        });
+        salvoTimeouts = [];
+      }
+
+      function launchSalvo(waves, countPerWave) {
+        const totalWaves = prefersReducedMotion ? 1 : (waves || 2);
+        const perWave = prefersReducedMotion ? 2 : (countPerWave || 3);
+
+        for (let w = 0; w < totalWaves; w++) {
+          for (let i = 0; i < perWave; i++) {
+            const delay = w * 620 + i * 190;
+            const id = window.setTimeout(function () {
+              if (document.hidden) return;
+              const spot = pickFramingTarget();
+              const ty = viewH * (0.12 + Math.random() * 0.26);
+              if (w === 0) {
+                spawnBurst(spot.x, ty, {
+                  scale: 1.02 + Math.random() * 0.18,
+                  palette: i === 0 ? FIREWORK_PALETTES[0] : pickPalette(),
+                  withChime: i === 0
+                });
+              } else {
+                launchAutoRocket(spot.x, ty, 0.96 + Math.random() * 0.26);
+              }
+            }, delay);
+            salvoTimeouts.push(id);
+          }
+        }
+      }
+
+      function onMidnightReached(newYear) {
+        announce('新年快乐！零点已至，欢迎来到 ' + newYear + ' 年。');
+        showToast('零点已至，' + newYear + ' 新年快乐', 4200);
+        // Immediate twin golden & warm-blush blooms framing the upper sky
+        spawnBurst(viewW * 0.22, viewH * 0.2, { palette: FIREWORK_PALETTES[0], scale: 1.15, withChime: true });
+        spawnBurst(viewW * 0.78, viewH * 0.18, { palette: FIREWORK_PALETTES[3], scale: 1.08 });
+        launchSalvo(3, 3);
+        if (audioEngine.isPlaying) {
+          audioEngine.playMidnightFlourish();
+        }
+      }
+
+      function drawFrame(dt, nowMs) {
+        ctx.clearRect(0, 0, viewW, viewH);
+
+        // 1. Stars (gentle slow twinkle, static under reduced motion)
+        const nowSec = nowMs * 0.001;
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          const alpha = prefersReducedMotion
+            ? s.baseAlpha
+            : s.baseAlpha * (0.58 + 0.42 * Math.sin(nowSec * s.speed + s.phase));
+          ctx.globalAlpha = Math.max(0.08, Math.min(0.92, alpha));
+          ctx.fillStyle = s.tint;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 2. Subtle drifting light motes (disabled under reduced motion)
+        if (!prefersReducedMotion) {
+          ctx.fillStyle = '#f8df9d';
+          for (let i = 0; i < motes.length; i++) {
+            const m = motes[i];
+            if (dt > 0) {
+              m.y += m.vy * dt;
+              m.x += (m.vx + Math.sin(nowSec * 0.7 + m.swayPhase) * m.swayAmp) * dt;
+              if (m.y > viewH + 10) {
+                m.y = -10;
+                m.x = Math.random() * viewW;
+              }
+              if (m.x < -12) m.x = viewW + 12;
+              if (m.x > viewW + 12) m.x = -12;
+            }
+            ctx.globalAlpha = m.alpha;
+            ctx.beginPath();
+            ctx.arc(m.x, m.y, m.radius, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // 3. Soft warm-gold rising rockets
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.lineCap = 'round';
+        for (let i = rockets.length - 1; i >= 0; i--) {
+          const r = rockets[i];
+          r.elapsed += dt;
+          const t = Math.min(1, r.elapsed / r.duration);
+          const ease = 1 - Math.pow(1 - t, 2.2);
+          r.x = r.startX + (r.targetX - r.startX) * t + Math.sin(t * Math.PI) * r.curve;
+          r.y = r.startY + (r.targetY - r.startY) * ease;
+          r.trail.push({ x: r.x, y: r.y });
+          if (r.trail.length > 6) r.trail.shift();
+
+          if (r.trail.length > 1) {
+            const tail = r.trail[0];
+            const grad = ctx.createLinearGradient(tail.x, tail.y, r.x, r.y);
+            grad.addColorStop(0, 'rgba(246, 214, 140, 0)');
+            grad.addColorStop(1, 'rgba(248, 224, 168, 0.45)');
+            ctx.globalAlpha = 0.85 * (1 - t * 0.25);
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(r.trail[0].x, r.trail[0].y);
+            for (let k = 1; k < r.trail.length; k++) {
+              ctx.lineTo(r.trail[k].x, r.trail[k].y);
+            }
+            ctx.stroke();
+          }
+
+          ctx.globalAlpha = 0.55;
+          ctx.fillStyle = r.palette[1];
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, 1.9, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (t >= 1) {
+            spawnBurst(r.targetX, r.targetY, {
+              palette: r.palette,
+              scale: r.scale
+            });
+            rockets.splice(i, 1);
+          }
+        }
+
+        // 4. Soft bloom halo flashes
+        for (let i = flashes.length - 1; i >= 0; i--) {
+          const f = flashes[i];
+          f.life += dt;
+          const progress = f.life / f.maxLife;
+          if (progress >= 1) {
+            flashes.splice(i, 1);
+            continue;
+          }
+          const radius = f.radius * (0.42 + progress * 1.45);
+          const alpha = f.alpha * (1 - progress) * (1 - progress);
+          const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, radius);
+          grad.addColorStop(0, f.color);
+          grad.addColorStop(0.45, 'rgba(246, 214, 140, 0.22)');
+          grad.addColorStop(1, 'rgba(255, 245, 220, 0)');
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 5. Luminous tapered firework trails
+        const dragStep = dt > 0 ? dt * 60 : 0;
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.life += dt;
+          const progress = p.life / p.maxLife;
+          if (progress >= 1) {
+            particles.splice(i, 1);
+            continue;
+          }
+
+          if (dt > 0) {
+            const dragFactor = Math.pow(p.drag, dragStep);
+            p.vx *= dragFactor;
+            p.vy = p.vy * dragFactor + p.gravity * dt;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.trail.push({ x: p.x, y: p.y });
+            if (p.trail.length > (prefersReducedMotion ? 3 : 6)) {
+              p.trail.shift();
+            }
+          }
+
+          let alpha = Math.pow(1 - progress, 1.2);
+          if (p.twinkle && progress > 0.36) {
+            alpha *= 0.62 + 0.38 * Math.sin(nowSec * 11 + p.phase);
+          }
+
+          const clampedAlpha = Math.max(0, Math.min(1, alpha));
+          if (p.trail.length > 1) {
+            for (let k = 1; k < p.trail.length; k++) {
+              const segRatio = k / (p.trail.length - 1);
+              ctx.globalAlpha = clampedAlpha * segRatio * 0.85;
+              ctx.strokeStyle = p.color;
+              ctx.lineWidth = Math.max(0.6, p.size * (0.45 + segRatio * 0.6));
+              ctx.beginPath();
+              ctx.moveTo(p.trail[k - 1].x, p.trail[k - 1].y);
+              ctx.lineTo(p.trail[k].x, p.trail[k].y);
+              ctx.stroke();
+            }
+          }
+
+          ctx.globalAlpha = clampedAlpha;
+          ctx.fillStyle = '#fffcf2';
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * 0.72, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+        ctx.globalAlpha = 1;
+      }
+
+      function animationLoop(nowMs) {
+        if (isPageHidden) {
+          rafId = null;
+          return;
+        }
+
+        if (!lastFrameTime) {
+          lastFrameTime = nowMs;
+        }
+        const dt = Math.min((nowMs - lastFrameTime) / 1000, 0.05);
+        lastFrameTime = nowMs;
+
+        // Occasional calm background fireworks (disabled under reduced motion)
+        if (!prefersReducedMotion && nowMs >= nextAutoFireworkAt) {
+          if (rockets.length < 2 && particles.length < getMaxParticles() * 0.65) {
+            const spot = pickFramingTarget();
+            launchAutoRocket(spot.x, spot.y, 0.85 + Math.random() * 0.28);
+          }
+          nextAutoFireworkAt = nowMs + 2800 + Math.random() * 1900;
+        }
+
+        drawFrame(dt, nowMs);
+
+        // Under reduced motion, stop rAF once active bursts fade out cleanly
+        if (prefersReducedMotion && particles.length === 0 && flashes.length === 0 && rockets.length === 0) {
+          rafId = null;
+          lastFrameTime = 0;
+          return;
+        }
+
+        rafId = window.requestAnimationFrame(animationLoop);
+      }
+
+      function ensureAnimationRunning() {
+        if (isPageHidden || rafId !== null) return;
+        lastFrameTime = 0;
+        rafId = window.requestAnimationFrame(animationLoop);
+      }
+
+      function pauseAnimations() {
+        if (rafId !== null) {
+          window.cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        lastFrameTime = 0;
+        clearSalvoTimeouts();
+        stopBlessingRotation();
+      }
+
+      /* =====================================================================
+       * 9. Web Audio Gentle Winter Chime Synthesizer (User Click Only)
+       * =================================================================== */
+      const audioEngine = (function () {
+        let audioCtx = null;
+        let masterGain = null;
+        let dryGain = null;
+        let delayNode = null;
+        let feedbackGain = null;
+        let filterNode = null;
+        let stepTimer = null;
+        let isPlaying = false;
+        let pausedByVisibility = false;
+        let stepIndex = 0;
+
+        // Serene D Major Pentatonic nocturne motif (Hz, duration in beats)
+        // Notes: D4=293.66, E4=329.63, F#4=369.99, A4=440, B4=493.88,
+        //        D5=587.33, E5=659.25, F#5=739.99, A5=880.00
+        const MELODY = [
+          [587.33, 293.66], // D5 + D4
+          [659.25, 0],      // E5
+          [739.99, 369.99], // F#5 + F#4
+          [587.33, 0],      // D5
+          [493.88, 246.94], // B4 + B3
+          [440.00, 0],      // A4
+          [587.33, 293.66], // D5 + D4
+          [0, 0],           // gentle breath
+          [659.25, 329.63], // E5 + E4
+          [739.99, 0],      // F#5
+          [880.00, 440.00], // A5 + A4
+          [739.99, 0],      // F#5
+          [659.25, 329.63], // E5 + E4
+          [587.33, 0],      // D5
+          [440.00, 293.66], // A4 + D4
+          [0, 0]            // gentle breath
+        ];
+
+        const SPARK_NOTES = [587.33, 659.25, 739.99, 880.00, 1174.66];
+
+        function initContext() {
+          if (audioCtx) return true;
+          const AudioCtor = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtor) return false;
+
+          audioCtx = new AudioCtor();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+
+          filterNode = audioCtx.createBiquadFilter();
+          filterNode.type = 'lowpass';
+          filterNode.frequency.setValueAtTime(2400, audioCtx.currentTime);
+
+          dryGain = audioCtx.createGain();
+          dryGain.gain.setValueAtTime(0.85, audioCtx.currentTime);
+
+          delayNode = audioCtx.createDelay(1.0);
+          delayNode.delayTime.setValueAtTime(0.42, audioCtx.currentTime);
+
+          feedbackGain = audioCtx.createGain();
+          feedbackGain.gain.setValueAtTime(0.24, audioCtx.currentTime);
+
+          const wetGain = audioCtx.createGain();
+          wetGain.gain.setValueAtTime(0.32, audioCtx.currentTime);
+
+          filterNode.connect(dryGain);
+          dryGain.connect(masterGain);
+
+          filterNode.connect(delayNode);
+          delayNode.connect(feedbackGain);
+          feedbackGain.connect(delayNode);
+          delayNode.connect(wetGain);
+          wetGain.connect(masterGain);
+
+          masterGain.connect(audioCtx.destination);
+          return true;
+        }
+
+        function playBellTone(freq, startTime, duration, volume) {
+          if (!audioCtx || !filterNode || freq <= 0) return;
+
+          const gain = audioCtx.createGain();
+          gain.gain.setValueAtTime(0.0001, startTime);
+          gain.gain.linearRampToValueAtTime(volume, startTime + 0.032);
+          gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+          // Pure warm fundamental
+          const osc1 = audioCtx.createOscillator();
+          osc1.type = 'sine';
+          osc1.frequency.setValueAtTime(freq, startTime);
+          osc1.connect(gain);
+
+          // Soft octave shimmer
+          const overtoneGain = audioCtx.createGain();
+          overtoneGain.gain.setValueAtTime(volume * 0.16, startTime);
+          overtoneGain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration * 0.55);
+
+          const osc2 = audioCtx.createOscillator();
+          osc2.type = 'triangle';
+          osc2.frequency.setValueAtTime(freq * 2, startTime);
+          osc2.connect(overtoneGain);
+
+          gain.connect(filterNode);
+          overtoneGain.connect(filterNode);
+
+          osc1.start(startTime);
+          osc2.start(startTime);
+          osc1.stop(startTime + duration + 0.05);
+          osc2.stop(startTime + duration * 0.6 + 0.05);
+        }
+
+        function scheduleStep() {
+          if (!isPlaying || !audioCtx || document.hidden) return;
+          const now = audioCtx.currentTime + 0.04;
+          const pair = MELODY[stepIndex % MELODY.length];
+          stepIndex += 1;
+
+          if (pair[0] > 0) {
+            playBellTone(pair[0], now, 2.35, 0.24);
+          }
+          if (pair[1] > 0) {
+            playBellTone(pair[1], now + 0.02, 2.9, 0.14);
+          }
+
+          stepTimer = window.setTimeout(scheduleStep, 840);
+        }
+
+        function updateButtonUI() {
+          musicBtn.classList.toggle('is-playing', isPlaying);
+          musicBtnLabel.textContent = isPlaying ? '关闭轻音' : '开启轻音';
+        }
+
+        function start() {
+          if (!initContext()) {
+            showToast('当前浏览器暂不支持轻音播放');
+            return false;
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(function () {});
+          }
+
+          isPlaying = true;
+          pausedByVisibility = false;
+
+          const now = audioCtx.currentTime;
+          masterGain.gain.cancelScheduledValues(now);
+          masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
+          masterGain.gain.linearRampToValueAtTime(0.16, now + 0.75);
+
+          if (stepTimer) {
+            window.clearTimeout(stepTimer);
+            stepTimer = null;
+          }
+          scheduleStep();
+          updateButtonUI();
+          announce('已开启跨年轻音');
+          return true;
+        }
+
+        function stop(silentAnnouncement) {
+          isPlaying = false;
+          pausedByVisibility = false;
+          if (stepTimer) {
+            window.clearTimeout(stepTimer);
+            stepTimer = null;
+          }
+          if (audioCtx && masterGain) {
+            const now = audioCtx.currentTime;
+            masterGain.gain.cancelScheduledValues(now);
+            masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
+            masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.4);
+          }
+          updateButtonUI();
+          if (!silentAnnouncement) {
+            announce('已关闭跨年轻音');
+          }
+        }
+
+        function toggle() {
+          if (isPlaying) {
+            stop(false);
+          } else {
+            start();
+          }
+        }
+
+        function handleVisibility(hidden) {
+          if (!audioCtx || !masterGain) return;
+          if (hidden && isPlaying) {
+            pausedByVisibility = true;
+            if (stepTimer) {
+              window.clearTimeout(stepTimer);
+              stepTimer = null;
+            }
+            const now = audioCtx.currentTime;
+            masterGain.gain.cancelScheduledValues(now);
+            masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.25);
+          } else if (!hidden && pausedByVisibility && isPlaying) {
+            pausedByVisibility = false;
+            if (audioCtx.state === 'suspended') {
+              audioCtx.resume().catch(function () {});
+            }
+            const now = audioCtx.currentTime;
+            masterGain.gain.cancelScheduledValues(now);
+            masterGain.gain.linearRampToValueAtTime(0.16, now + 0.55);
+            scheduleStep();
+          }
+        }
+
+        function playSparkChime() {
+          if (!isPlaying || !audioCtx || document.hidden) return;
+          const note = SPARK_NOTES[Math.floor(Math.random() * SPARK_NOTES.length)];
+          playBellTone(note, audioCtx.currentTime + 0.02, 1.35, 0.09);
+        }
+
+        function playMidnightFlourish() {
+          if (!isPlaying || !audioCtx || document.hidden) return;
+          const now = audioCtx.currentTime + 0.05;
+          const chord = [293.66, 440.00, 587.33, 739.99, 880.00];
+          chord.forEach(function (freq, idx) {
+            playBellTone(freq, now + idx * 0.14, 3.2, 0.16);
+          });
+        }
+
+        return {
+          get isPlaying() {
+            return isPlaying;
+          },
+          toggle: toggle,
+          stop: stop,
+          handleVisibility: handleVisibility,
+          playSparkChime: playSparkChime,
+          playMidnightFlourish: playMidnightFlourish
+        };
+      })();
+
+      /* =====================================================================
+       * 10. Copy Link with Safe Multi-Tier Fallback
+       * =================================================================== */
+      function openManualCopyDialog(url) {
+        manualUrlInput.value = url;
+        if (typeof copyDialog.showModal === 'function') {
+          if (!copyDialog.open) {
+            copyDialog.showModal();
+          }
+        } else {
+          copyDialog.setAttribute('open', '');
+        }
+        window.setTimeout(function () {
+          try {
+            manualUrlInput.focus();
+            manualUrlInput.select();
+            manualUrlInput.setSelectionRange(0, url.length);
+            manualUrlInput.scrollTop = 0;
+            manualUrlInput.scrollLeft = 0;
+          } catch (_) {
+            // Ignore selection errors in restricted webviews
+          }
+        }, 40);
+      }
+
+      function tryLegacyExecCommandCopy(text) {
+        try {
+          const temp = document.createElement('textarea');
+          temp.value = text;
+          temp.setAttribute('readonly', '');
+          temp.style.position = 'fixed';
+          temp.style.top = '-9999px';
+          temp.style.left = '-9999px';
+          temp.style.opacity = '0';
+          document.body.appendChild(temp);
+          temp.focus();
+          temp.select();
+          temp.setSelectionRange(0, text.length);
+          const ok = typeof document.execCommand === 'function' && document.execCommand('copy');
+          document.body.removeChild(temp);
+          return Boolean(ok);
+        } catch (_) {
+          return false;
+        }
+      }
+
+      async function handleCopyLink() {
+        const shareUrl = window.location.href;
+        let copied = false;
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function' && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(shareUrl);
+            copied = true;
+          } catch (_) {
+            copied = false;
+          }
+        }
+
+        if (!copied) {
+          copied = tryLegacyExecCommandCopy(shareUrl);
+        }
+
+        if (copied) {
+          showToast('已复制祝福链接，可前往微信粘贴分享');
+        } else {
+          openManualCopyDialog(shareUrl);
+        }
+      }
+
+      // Progressive-enhancement fallback for <dialog closedby="any"> on Safari / older WebViews
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        const isOutsideDialog = function (e, dialog) {
+          const rect = dialog.getBoundingClientRect();
+          return (
+            e.clientX < rect.left ||
+            e.clientX > rect.right ||
+            e.clientY < rect.top ||
+            e.clientY > rect.bottom
+          );
+        };
+        let pressedOutside = false;
+        copyDialog.addEventListener('pointerdown', function (e) {
+          pressedOutside = isOutsideDialog(e, copyDialog);
+        });
+        copyDialog.addEventListener('pointerup', function (e) {
+          if (pressedOutside && isOutsideDialog(e, copyDialog)) {
+            if (typeof copyDialog.close === 'function') {
+              copyDialog.close();
+            } else {
+              copyDialog.removeAttribute('open');
+            }
+          }
+        });
+      }
+
+      copyDialog.addEventListener('close', function () {
+        copyDialog.returnValue = '';
+      });
+
+      dialogSelectBtn.addEventListener('click', function () {
+        manualUrlInput.focus();
+        manualUrlInput.select();
+        try {
+          manualUrlInput.setSelectionRange(0, manualUrlInput.value.length);
+        } catch (_) {
+          // Ignore
+        }
+        const ok = tryLegacyExecCommandCopy(manualUrlInput.value);
+        if (ok) {
+          if (typeof copyDialog.close === 'function') {
+            copyDialog.close();
+          } else {
+            copyDialog.removeAttribute('open');
+          }
+          showToast('已复制祝福链接，可前往微信粘贴分享');
+        } else {
+          announce('链接已全选，请长按复制');
+        }
+      });
+
+      /* =====================================================================
+       * 11. User Interactions & Event Wiring
+       * =================================================================== */
+      blessBtn.addEventListener('click', function () {
+        showRandomBlessing();
+        launchSalvo(2, 3);
+        ensureAnimationRunning();
+        showToast('祝福已送出，愿新年万事胜意', 2600);
+      });
+
+      copyBtn.addEventListener('click', function () {
+        handleCopyLink();
+      });
+
+      musicBtn.addEventListener('click', function () {
+        audioEngine.toggle();
+      });
+
+      // Tap / click anywhere on the sky to burst a firework at that exact spot
+      let pointerDownPos = null;
+
+      document.addEventListener('pointerdown', function (e) {
+        if (copyDialog.open) return;
+        if (e.target && e.target.closest && e.target.closest('button, a, input, textarea, dialog')) {
+          pointerDownPos = null;
+          return;
+        }
+        pointerDownPos = { x: e.clientX, y: e.clientY };
+      }, { passive: true });
+
+      document.addEventListener('pointerup', function (e) {
+        if (!pointerDownPos || copyDialog.open) return;
+        const dx = e.clientX - pointerDownPos.x;
+        const dy = e.clientY - pointerDownPos.y;
+        pointerDownPos = null;
+
+        if (dx * dx + dy * dy > 256) return; // Ignore scroll drags
+        if (e.target && e.target.closest && e.target.closest('button, a, input, textarea, dialog')) {
+          return;
+        }
+
+        spawnBurst(e.clientX, e.clientY, { scale: 1.0, withChime: true });
+        ensureAnimationRunning();
+      }, { passive: true });
+
+      // React to system reduced-motion setting changes
+      if (motionQuery) {
+        const onMotionChange = function (e) {
+          prefersReducedMotion = e.matches;
+          updateMotionUI();
+          if (prefersReducedMotion) {
+            rockets = [];
+            drawFrame(0, performance.now());
+          } else {
+            nextAutoFireworkAt = performance.now() + 1800;
+            ensureAnimationRunning();
+          }
+        };
+        if (typeof motionQuery.addEventListener === 'function') {
+          motionQuery.addEventListener('change', onMotionChange);
+        } else if (typeof motionQuery.addListener === 'function') {
+          motionQuery.addListener(onMotionChange);
+        }
+      }
+
+      // Pause heavy animations & audio when backgrounded, restore cleanly on return
+      document.addEventListener('visibilitychange', function () {
+        isPageHidden = document.hidden;
+        audioEngine.handleVisibility(isPageHidden);
+        if (isPageHidden) {
+          pauseAnimations();
+        } else {
+          scheduleCountdownTick();
+          restartBlessingRotation();
+          if (!prefersReducedMotion) {
+            nextAutoFireworkAt = performance.now() + 1600;
+            ensureAnimationRunning();
+          } else {
+            drawFrame(0, performance.now());
+          }
+        }
+      });
+
+      let resizeTimer = null;
+      window.addEventListener('resize', function () {
+        if (resizeTimer) window.clearTimeout(resizeTimer);
+        resizeTimer = window.setTimeout(resizeCanvas, 120);
+      });
+
+      /* =====================================================================
+       * 12. Initial Boot
+       * =================================================================== */
+      resizeCanvas();
+      scheduleCountdownTick();
+      restartBlessingRotation();
+
+      if (!prefersReducedMotion) {
+        // Gentle welcoming fireworks framing the upper night sky shortly after load
+        nextAutoFireworkAt = performance.now() + 3400;
+        const introId = window.setTimeout(function () {
+          if (document.hidden || prefersReducedMotion) return;
+          spawnBurst(viewW * 0.22, viewH * 0.21, { palette: FIREWORK_PALETTES[0], scale: 0.96 });
+          const secondId = window.setTimeout(function () {
+            if (!document.hidden && !prefersReducedMotion) {
+              launchAutoRocket(viewW * 0.78, viewH * 0.18, 0.92);
+            }
+          }, 520);
+          salvoTimeouts.push(secondId);
+        }, 620);
+        salvoTimeouts.push(introId);
+        ensureAnimationRunning();
+      } else {
+        drawFrame(0, performance.now());
+      }
+    })();
+  </script>
+</body>
+</html>
