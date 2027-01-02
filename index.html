@@ -204,7 +204,25 @@ body:not([data-view=home]) .brand{opacity:0}
 body:not([data-view=home]):not([data-view=loading]) #loading{display:none}
 body[data-view=loading] header,body[data-view=loading] .hud{visibility:hidden}
 
-/* Finale Signature Overlay */
+/* Poetic Cinema Subtitles (high-contrast cinema feather scrim + clean couplet line breaks) */
+#subtitle{
+  position:fixed;z-index:2;left:50%;bottom:calc(var(--safeB) + 74px);
+  transform:translateX(-50%) translateY(6px);
+  max-width:min(92vw,680px);padding:7px 26px;text-align:center;
+  border-radius:999px;
+  background:radial-gradient(ellipse at center,rgba(3,8,22,.68) 0%,rgba(3,8,22,.46) 62%,transparent 100%);
+  font:500 clamp(13.5px,3.4vw,16.5px) var(--font-serif);
+  letter-spacing:.18em;line-height:1.68;color:#fff8e8;
+  text-shadow:0 2px 10px rgba(2,5,16,1),0 0 22px rgba(2,6,18,.95),0 0 18px rgba(255,216,138,.36);
+  pointer-events:none;opacity:0;
+  transition:opacity .95s ease,transform .95s ease,bottom .55s ease;
+}
+#subtitle .sub-clause{display:inline-block;white-space:nowrap}
+#subtitle.is-shown{opacity:1;transform:translateX(-50%) translateY(0)}
+body[data-view=play].clear #subtitle{bottom:calc(var(--safeB) + 30px)}
+body:not([data-view=play]):not([data-view=pause]) #subtitle{opacity:0;visibility:hidden}
+
+/* Finale Signature Overlay (anchored cleanly above HUD with zero overlap during HUD fade!) */
 #finale-from{
   left:50%;bottom:calc(var(--safeB) + 84px);transform:translateX(-50%);
   padding:6px 18px;border-radius:999px;
@@ -343,6 +361,7 @@ body[data-view=pause] canvas:active,body[data-view=end] canvas:active{cursor:gra
 <symbol id="i-play" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M5.3 4.4v15.2q0 2.1 2 1l13.2-7.5q1.9-1.1 0-2.2L7.3 3.4q-2-1.1-2 1z"/></symbol>
 <symbol id="i-pause" viewBox="0 0 24 24"><path stroke-width="3.6" d="M8 5v14m8-14v14"/></symbol>
 <symbol id="i-restart" viewBox="0 0 24 24"><path d="M3 4v6h6M3.5 10a8.7 8.7 0 1 1 1.1 7"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2v4m0 12v4M4.9 4.9l2.8 2.8m8.6 8.6 2.8 2.8M2 12h4m12 0h4M4.9 19.1l2.8-2.8m8.6-8.6 2.8-2.8"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
 </defs></svg>
 
@@ -375,13 +394,15 @@ body[data-view=pause] canvas:active,body[data-view=end] canvas:active{cursor:gra
   </div>
 </main>
 
+<div id="subtitle" aria-live="off"></div>
 <div id="finale-from" aria-hidden="true"></div>
 <button type="button" id="resetRig">回到原视角</button>
-<div id="hint">播放中轻触夜空可加放烟花 · 暂停后可拖动视角</div>
+<div id="hint">轻触夜空放专属烟花 · 长按齐放烟花雨 · 结束后自动进入动态壁纸</div>
 
 <section class="hud" aria-label="播放控制">
   <button type="button" id="pause" aria-label="暂停" title="播放或暂停"><svg aria-hidden="true"><use id="pauseIcon" href="#i-pause"/></svg></button>
   <button type="button" id="restart" aria-label="重播" title="重播"><svg aria-hidden="true"><use href="#i-restart"/></svg></button>
+  <button type="button" id="salute-btn" aria-label="齐放烟花雨" title="齐放烟花雨 (F)"><svg aria-hidden="true"><use href="#i-spark"/></svg></button>
   <input id="seek" title="播放进度" aria-label="播放进度" type="range" min="0" max="30.048" step=".016" value="0">
   <time id="readout">00:00</time>
   <button type="button" id="home" aria-label="回到首页" title="回到首页"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
@@ -877,23 +898,33 @@ void main() {
  vec3 a=texture(src,picture).rgb;
  vec3 b=texture(bl0,picture).rgb*.16+texture(bl1,picture).rgb*.18+texture(bl2,picture).rgb*.22+
       texture(bl3,picture).rgb*.25+texture(bl4,picture).rgb*.28+texture(bl5,picture).rgb*.30+texture(bl6,picture).rgb*.33;
- // Subtle cinematic horizontal anamorphic starlight streak on brightest peaks
- vec3 streak=texture(bl3,vec2(clamp(picture.x-.026,0.,1.),picture.y)).rgb+
-             texture(bl3,vec2(clamp(picture.x+.026,0.,1.),picture.y)).rgb;
+ float warmTint=smoothstep(14.8,17.2,t);
+ float boomPulse=gauss((t-16.21)*3.6)+gauss((t-18.00)*3.2)+gauss((t-25.17)*3.4);
+ // Dual-tone cinema anamorphic starlight streak (sapphire-ice opening -> champagne-gold fireworks)
+ vec3 streak=texture(bl3,vec2(clamp(picture.x-.028,0.,1.),picture.y)).rgb+
+             texture(bl3,vec2(clamp(picture.x+.028,0.,1.),picture.y)).rgb;
  float streakLum=max(streak.r,max(streak.g,streak.b));
- vec3 anamo=max(streak-vec3(.36),0.)*smoothstep(.42,1.60,streakLum)*vec3(.93,.97,1.08)*.17;
- vec3 c=a+bloom*b+anamo;
+ vec3 flareCol=mix(vec3(.82,.94,1.16),vec3(1.12,.96,.80),warmTint);
+ vec3 anamo=max(streak-vec3(.34),0.)*smoothstep(.40,1.55,streakLum)*flareCol*(.17+.07*boomPulse);
+ // Ultra-delicate outer-rim glass prism ONLY during climax (zero impact on center text)
+ float rimDist=smoothstep(.34,.72,length(d))*warmTint*(1.-smoothstep(20.6,22.2,t));
+ if(rimDist>.01){
+   vec2 shift=d*.0018*rimDist;
+   a.r=mix(a.r,texture(src,clamp(picture+shift,0.,1.)).r,.55);
+   a.b=mix(a.b,texture(src,clamp(picture-shift,0.,1.)).b,.55);
+ }
+ vec3 c=a+(bloom+.035*boomPulse)*b+anamo;
  if(t>26.74){
    float o=smoothstep(26.74,27.29,t);
    float k=gauss((uv.y-.216)*7.13)*gauss((uv.x-.5)*1.84);
    c*=1.-.20*k*o;
  }
- c*=exposure*(1.06-.52*dot(d,d));
+ c*=exposure*(1.06-.48*dot(d,d));
  float peak=max(c.r,max(c.g,c.b));
- c=mix(c,vec3(peak),.090*smoothstep(1.35,8.5,peak));
- vec3 graded=film(max(c-.0012,0.));
+ c=mix(c,vec3(peak),.078*smoothstep(1.45,9.0,peak));
+ vec3 graded=film(max(c-.0011,0.));
  float luma=dot(graded,vec3(.2126,.7152,.0722));
- graded=clamp(mix(vec3(luma),graded,1.14),0.,1.);
+ graded=clamp(mix(vec3(luma),graded,1.16),0.,1.);
  vec3 col=pow(graded,vec3(.454545));
 #ifdef PROMPT
  if(t<1.403)col=chat(col);
@@ -1342,9 +1373,12 @@ vec3 aurora(vec3 D) {
  float bend=p.y-.44-.14*sin(p.x*2.3-.9)-.16*(r-.5)-.084*sin(7.*p.x+t*.41+2.1*r);
  float curtain=.45+.56*n2(vec2(p.x*28.+t*.29,t*.07))+.21*n2(vec2(p.x*194.+t*.65,r*5.2));
  float amp=pow(smoothstep(.24,.79,fb(o*.83+vec2(.39,3.01))),1.13);
- vec3 green=vec3(.008,.23,.21);
- vec3 rose=vec3(.128,.017,.187);
- vec3 color=mix(rose,green,.5+.49*sin(3.*p.x+.63*t+2.32*r));
+ vec3 green=vec3(.012,.27,.23);
+ vec3 violet=vec3(.078,.052,.285);
+ vec3 rose=vec3(.168,.028,.198);
+ float mixA=.5+.49*sin(3.*p.x+.63*t+2.32*r);
+ float mixB=.5+.49*cos(2.1*p.x-.38*t+1.7*r);
+ vec3 color=mix(mix(violet,green,mixA),rose,mixB*.46);
  float e=exp(-abs(bend)*13.)+.48*exp(-abs(bend)*42.);
  e*=.16+.84*smoothstep(-.034,.034,bend);
  return color*curtain*amp*e*.78;
@@ -1364,7 +1398,7 @@ void main(){
    c+=.85*stars*smoothstep(.041,.24,k);
  }
  if(k>.085){
-   c+=aurora(d)*smoothstep(.09,.35,k)*1.28;
+   c+=aurora(d)*smoothstep(.09,.35,k)*1.62;
  }
  // Narrow luminous halo and maria created on a real sphere.
  vec3 L=(d-m)/.107;
@@ -1378,8 +1412,10 @@ void main(){
  float lensArc=pinLine(phase*174.-t*.84,.133)*rowLight(q-1.069,.0058);
  lensArc+=pinLine(phase*97.+.51*t,.119)*rowLight(q-1.099,.0048);
  float arc=pinLine(phase*116.-t*.26,.18)*rowLight(q-1.123,.0081);
- c+=colM*(.023*gauss(q*.28)+.051*gauss(q*.64)+.057*gauss((q-1.)*5.)+.137*gauss((q-1.004)*37.));
- c+=vec3(.376,.796,1.)*lensArc+vec3(1.,.553,.22)*arc*.5;
+ c+=colM*(.025*gauss(q*.28)+.055*gauss(q*.64)+.062*gauss((q-1.)*5.)+.125*gauss((q-1.004)*34.));
+ c+=(vec3(.376,.796,1.)*lensArc+vec3(1.,.553,.22)*arc*.5)*.42;
+ float corona=gauss((q-1.36)*8.2)*(.86+.14*sin(t*.48));
+ c+=mix(vec3(.24,.58,1.),vec3(.90,.56,.72),smoothstep(1.24,1.50,q))*corona*.056;
  if(q<1.02){
    vec3 N=normalize(L-m*sqrt(max(.0,1.-q*q)));
    float maria=mist(N*3.27+6.);
@@ -1417,10 +1453,8 @@ void main(){
    c+=vec3(.032,.052,.106)*density*arcs*sat(2.71*ridge);
  }
  c+=haze*.018;
- if(mirror>0.){
-   float exhibit=(1.-.85*smoothstep(30.3,33.,t))*.071+.302*gauss((t-10.)*.68)+.185*gauss((t-16.46)*.58)+.139*gauss((t-26.61)*.72);
-   c+=codeLight(uv-jitter*.5/res,exhibit)*smoothstep(1.07,1.48,q);
- }
+ // Keep starry night sky pure cinema (remove monospace code watermark + save sky texture fetches)
+
  frag=vec4(c*flag(uv*2.-1.),1.);
 }`;
 
@@ -1543,6 +1577,8 @@ void main(){
  else if(part==5)c=vec3(.001,.001,.011);
  else if(part==6)c=vec3(4.38,4.91,5.71);
  else if(part==7)c=vec3(.001,.006,.021)+rim*vec3(.188,.58,1.)*pearl(st*vec2(7.,8.),.281,.43);
+ float bioWave=pow(.5+.5*sin(s*11.5-t*2.25+veil*2.4),7.)*smoothstep(.04,.22,s);
+ c+=mix(glass,vec3(.92,.98,1.35),.45)*bioWave*(.18+.42*facingR);
  if(whale.w<51.&&part<4||whale.w<51.&&part>6){
     float lum=max(c.r,max(c.g,c.b));
     c=mix(vec3(1.23,.141,.018),vec3(1.49,.811,.196),sat(.13+.37*age+.47*veil))*lum;
@@ -1568,6 +1604,10 @@ vec3 past(vec3 o, float kind, float u,float sec) {
  float hs=sec-max(t-30.048,0.);
  float row=clamp((hs*60.+.5)/1920.,0.,1.);
  vec4 pod=textureLod(hist,vec2(.125,row),0.);
+ if(t>30.048){
+   vec4 basePod=textureLod(hist,vec2(.125,clamp((30.048*60.+.5)/1920.,0.,1.)),0.);
+   pod.xyz+=whale.xyz-basePod.xyz;
+ }
  vec3 X=textureLod(hist,vec2(.375,row),0.).xyz;
  vec3 Y=textureLod(hist,vec2(.625,row),0.).xyz;
  vec3 Z=textureLod(hist,vec2(.875,row),0.).xyz;
@@ -1906,6 +1946,17 @@ class Fireworks {
         if(shape=='willow'){dir[1]=h*.86+.22;wave*=.97+.087*r.g();}
         if(shape=='fan'){a=phi+i/count*pi*1.31; dir=[cos(a),sin(a),r.g()*.1]}
         if(shape=='bowl')dir[1]=.03+abs(h);
+        if(shape=='heart'){
+           a=(i/count)*tau;
+           const hx=16*pow(sin(a),3), hy=13*cos(a)-5*cos(2*a)-2*cos(3*a)-cos(4*a);
+           dir=ry(rx([hx/17.5,hy/17.5,r.g()*.032],rx0*.06),ry0*.08);
+           wave=.97+.05*r.g();
+        }
+        if(shape=='saturnRing'){
+           a=(i/count)*tau+offset;
+           dir=ry(rx([cos(a),r.g()*.03,sin(a)],.42),.26);
+           wave=.96+.08*r.g();
+        }
         let tint=c<0?r.a(C):C[c%C.length];
         if(set>0&&cos(a*set)>.24)tint=C[(c+1)%C.length];
         let col=mul(tint,magnitude*r.r(1.46,4.74));
@@ -1960,6 +2011,21 @@ class Fireworks {
      case 'gem':
        burst(165,1.,1.33,0,0,.32,1.31,.91,1.42,0,'ball',1);
        burst(82,.81,1.25,1,2,.0,1.61,.94,1.59,0,'loose');
+       break;
+     case 'heart':
+       burst(380,1.04,2.20,0,0,.38,1.28,.40,1.56,0,'heart',2);
+       burst(220,.84,1.92,1,2,.18,1.08,.44,1.62,0,'heart',1);
+       burst(90,.36,1.25,2,2,.10,.82,.52,1.72,0,'loose');
+       break;
+     case 'saturn':
+       burst(300,1.06,2.18,0,0,.52,1.22,.64,1.42,.18,'saturnRing',3);
+       burst(220,.54,1.82,1,2,.28,1.16,.78,1.48,0,'ball',2);
+       burst(200,.88,1.65,2,2,.12,.96,.72,1.54,0,'loose');
+       break;
+     case 'brocade':
+       burst(440,1.04,2.95,0,1,1.34,1.14,1.42,1.38,0,'willow',9);
+       burst(240,.76,2.45,1,2,.72,1.06,1.18,1.40,0,'willow',5);
+       burst(260,.92,1.98,2,2,0,1.08,1.12,1.50,0,'loose');
        break;
     }
     burst(pattern=='gem'?62:168,.41,.64,C.length-1,0,.138,1.07,1.,1.76,0,'loose');
@@ -2125,24 +2191,32 @@ void main(){
  vec2 along=live;
  along.x+=.437*sin(.214*p.y+.74*t)+.68*sin(.44*p.y-.59*t);
  vec2 tide=vec2(.77*sin(along.y*.127+2.36*t),.43*t);
- float a0=pearl(along*vec2(3.96,3.28),.207,.42);
- float a1=pearl(live*vec2(8.61,7.98)+tide,.162,.71);
- float a2=pearl(live*vec2(2.1,1.37)+.24*tide,.138,.513);
- float fil=sin(live.x*1.86+1.8*sin(live.y*.28+.96*t)-t*1.81);
- float thread=pow(sat(.5+.5*fil),17.);
- float dots=pinLine(along.y*6.78,.144);
+ vec2 orgW=along+q*1.65+ripple*.95;
+ float a0=pearl(orgW*vec2(3.12,2.74),.215,.82);
+ float a1=pearl(live*vec2(7.4,6.9)+tide+q*1.1,.168,.84);
+ float a2=pearl(live*vec2(1.95,1.42)+.24*tide+ripple*.8,.145,.76);
+ float fil=sin(live.x*1.86+1.8*sin(live.y*.28+.96*t)-t*1.81+q.x*2.2);
+ float thread=pow(sat(.5+.5*fil),15.);
+ float waveMask=.38+.62*n2(p*.32+vec2(.14*t,-.09*t));
+ float organicGlint=pow(sat(.5+.5*sin(orgW.y*2.4+q.x*3.1+t*1.15)*cos(orgW.x*1.8-q.y*2.4-t*.8)),3.5)*waveMask;
  float nearSide=smoothstep(2.,11.4,abs(p.x))*smoothstep(29.,81.,p.y);
  float upper=exp(-hit*.019);
+ float warmAct=smoothstep(15.2,17.2,t);
  vec3 colour=mix(vec3(.021,.397,1.43),vec3(1.21,.34,.056),nearSide);
- float flint=.17+.83*sq(sat(.5+.5*sin(1.92*live.y+.79*live.x-t*2.36)));
- float strength=(.67+.33*upper)*(1.-mirrorTime*.857);
- vec3 embroidery0=colour*(a0*(.12+.39*thread)+a1*.22+a2*.52+thread*dots*.083)*flint*strength;
+ colour=mix(colour,vec3(.36,.60,1.22),warmAct*.22*(1.-nearSide));
+ float flint=.22+.78*sq(sat(.5+.5*sin(1.42*orgW.y+.89*orgW.x-t*2.15)));
+ float strength=(.52+.36*upper)*(1.-mirrorTime*.857);
+ vec3 embroidery0=colour*(a0*(.08+.26*thread)+a1*.16+a2*.36+thread*organicGlint*.06)*flint*strength;
  float lum=light.r*.4+light.b*.21+light.g*.39;
- vec3 image=mix(light*(.12+1.99*a0+1.67*a1+a2*.78+.39*dots),light*.97,mirrorTime);
+ vec3 image=mix(light*(.32+1.48*a0+1.26*a1+a2*.64+.22*organicGlint),light*.97,mirrorTime);
+ vec3 moonDir=normalize(vec3(-.419,.487,-1.));
+ vec3 halfV=normalize(moonDir-D);
+ float mSpec=pow(sat(dot(n,halfV)),56.)*fresnel*(1.-dist*.55)*(.58+.42*spark);
+ vec3 moonGlint=mix(vec3(.82,.93,1.18),vec3(1.16,.96,.72),warmAct*.42)*mSpec*1.55;
  float theta=atan(touch.y,touch.x+.00001);
  float halo=pinLine(theta*41.+t*1.3,.205)*pow(sat(.5+.5*cos(5.*rip)),35.)*ripAmp;
  vec3 caustic=vec3(1.48,.52,.089)*halo;
- vec3 total=deep*.412+image+foam*(.139+2.2*a1)+ring*.42+caustic+embroidery0;
+ vec3 total=deep*.46+image+moonGlint+foam*(.139+2.2*a1)+ring*.42+caustic+embroidery0;
  frag=vec4(total*flag(uv*2.-1.),1.);
  gl_FragDepth=1.-.08/(hit*dot(D,front));
 }`;
@@ -3498,6 +3572,11 @@ function salute(systems){
     f.fountain(a+1.651,p,26.+i*1.46,38,.37,i%2?'sun':'lemon');
     f.lift(a+1.866,p,[p[0]+side*6.72,49.+5.*i,p[2]-.83],1.28,'sun',.94);
  }
+ blast(16.48,[-27,108,-112],16.5,'heart','rose pink pearl',.86,{g:3.2,life:1.12,power:.96});
+ blast(16.54,[27,108,-112],16.5,'heart','sun lemon pearl',.86,{g:3.2,life:1.12,power:.96});
+ blast(18.48,[-40,108,-126],22,'saturn','aqua pearl lemon',.80,{g:4.6,life:1.05,power:.90});
+ blast(18.54,[42,106,-126],22,'saturn','sun rose pearl',.80,{g:4.6,life:1.05,power:.90});
+ blast(29.02,[-72,72,-158],36,'brocade','sun lemon pearl',.86,{g:6.8,life:1.12,power:1.02});
  const add=[];f.pack(add);add.forEach(s=>{s.name='end'+s.name;systems.push(s)});
  return f
 }
@@ -4167,7 +4246,52 @@ function stardust(systems){
   veilCloud(lantern);lantern.push(systems,'gildedSilk','veilVS',-1,3.69,{hero:true});
 }
 
-const GLSL={quadVS,skyFS,stageFS,tideVS,sumFS,bokehFS,bodyVS,bodyFS,downFS,finishFS,wakeVS,glowFS,pyroVS,fireFogVS,fireFogFS,seaFS,lampVS,cityVS,cityFS,wickVS,shadeVS,shadeFS,threadVS,cometVS,clockVS,scriptVS,noteVS,peonyVS,pinFS,sprayVS,koiVS,veilVS,beaconVS,whalePearlVS};
+const meteorStarVS=radiance+`
+layout(location=0)in vec4 mStart;
+layout(location=1)in vec4 mVel;
+layout(location=2)in vec4 mCol;
+void main(){
+ float period=mCol.w;
+ float lt=period>0.?((t>=mStart.w)?mod(t-mStart.w,period):-1.):(t-mStart.w);
+ float life=mVel.w;
+ if(lt<0.||lt>life+.52){invisible();return;}
+ float along=float(gl_VertexID>>1)/max(1.,steps);
+ float tailLen=min(.42,lt*.72);
+ float a0=max(0.,lt-along*tailLen);
+ float a1=max(0.,lt-(along+.08)*tailLen);
+ vec3 p=mStart.xyz+mVel.xyz*a0+vec3(0.,-1.8*a0*a0,0.);
+ vec3 q=mStart.xyz+mVel.xyz*a1+vec3(0.,-1.8*a1*a1,0.);
+ float env=smoothstep(0.,.14,lt)*(1.-smoothstep(life*.68,life+.46,lt));
+ float head=exp(-along*5.5);
+ float tail=pow(max(0.,1.-along),1.85);
+ float shimmer=.72+.28*sin(t*24.+along*32.+mStart.x);
+ float w=(.14+.38*head)*tail*env;
+ vec3 c=mix(mCol.rgb,vec3(1.4,1.35,1.25),head*.72)*(tail*.95+head*2.4)*env*shimmer;
+ streamer(p,q,w,c,.38*head);
+}`;
+function shootingStars(systems){
+ const items=[
+   // Act 3: Whale breach shooting stars
+   [75,145,-210,11.45, -88,-32,-8,1.35, .45,.92,1.35, 0],
+   [-120,150,-215,13.55, 78,-28,-6,1.25, 1.25,.96,.68, 0],
+   // Act 4: Name & 2027 golden wish meteors
+   [-135,162,-230,16.45, 96,-24,0,1.25, 1.35,.92,.42, 0],
+   [130,158,-230,18.40, -94,-26,0,1.30, 1.30,.64,.88, 0],
+   // Act 5: Twin whales & promise twilight meteors
+   [115,128,-210,25.45, -82,-24,-4,1.40, 1.30,1.02,.65, 0],
+   [-105,122,-205,27.65, 78,-22,-8,1.45, .65,1.05,1.38, 0],
+   // Infinite coprime-period Live Wallpaper sky meteors (t > 31s forever!)
+   [-95,134,-205,31.4, 68,-22,0,1.45, .68,1.05,1.40, 13.7],
+   [88,138,-210,35.6, -66,-24,-4,1.50, 1.35,.98,.56, 17.3],
+   [64,148,-200,40.8, -58,-26,2,1.35, 1.25,.72,.96, 21.1],
+   [-78,146,-215,46.2, 74,-20,-6,1.40, .95,1.15,1.35, 25.7],
+   [98,118,-198,51.8, -72,-18,-4,1.30, 1.38,.86,.44, 31.3]
+ ];
+ const flat=[];
+ for(const m of items) flat.push(...m);
+ systems.push({name:'shootingStars',vs:'meteorStarVS',fs:'glowFS',attrs:['mStart','mVel','mCol'],segments:12,from:10.5,to:1e9,data:new Float32Array(flat)});
+}
+const GLSL={meteorStarVS,quadVS,skyFS,stageFS,tideVS,sumFS,bokehFS,bodyVS,bodyFS,downFS,finishFS,wakeVS,glowFS,pyroVS,fireFogVS,fireFogFS,seaFS,lampVS,cityVS,cityFS,wickVS,shadeVS,shadeFS,threadVS,cometVS,clockVS,scriptVS,noteVS,peonyVS,pinFS,sprayVS,koiVS,veilVS,beaconVS,whalePearlVS};
 // One parametric scene, two output paths. The offline film integrates subframes.
 // Here the same curves, surfaces, ballistic trajectories and shadows run in real time.
 const arena=document.getElementById('scene');
@@ -4178,7 +4302,7 @@ class MoonRiver {
    const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,premultipliedAlpha:false,stencil:false,powerPreference:'high-performance',preserveDrawingBuffer:false});
    if(!gl)throw Error('WebGL 2');
    configureTier(gl);
-   this.c=canvas; this.g=gl; this.frameTick=0; this.lastMirrorT=-99; this.amb=0;
+   this.c=canvas; this.g=gl; this.frameTick=0; this.lastMirrorT=-99; this.amb=0; this.px=0; this.py=0; this.tpx=0; this.tpy=0;
    this.hdr=!!(gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float'));
    this.filter=!!gl.getExtension('OES_texture_float_linear');
    this.asyncCompile=gl.getExtension('KHR_parallel_shader_compile');
@@ -4208,7 +4332,7 @@ class MoonRiver {
     for(const fx of ['sky','stage','sea','bokeh','down','finish'])this[fx]=this.pass('quadVS',fx+'FS');
     for(const part of ['city','body','shade','fireFog'])this.pass(part+'VS',part+'FS');
     for(const pointShader of ['koi','spray','veil','beacon','whalePearl','tide'])this.pass(pointShader+'VS','pinFS');
-    for(const name of ['wake','pyro','lamp','wick','thread','comet','clock','script','note','peony'])this.pass(name+'VS','glowFS');
+    for(const name of ['wake','pyro','lamp','wick','thread','comet','clock','script','note','peony','meteorStar'])this.pass(name+'VS','glowFS');
     let r=Rand(12129),noise=new Uint8Array(256*256*2);
     for(let i=0;i<65536;i++)noise[i*2]=r()*256;
     for(let y=0;y<256;y++)for(let x=0;x<256;x++)noise[2*(y*256+x)+1]=noise[2*(((y+113)&255)*256+((x+37)&255))];
@@ -4231,7 +4355,7 @@ class MoonRiver {
     this.add(effects);
     await indicate('鲸从月光里游来了');
     this.meshes.body=this.geometry(cetacean(),'body');
-    for(let next of [lotus,clocks,tides,goldenThread,wake,stardust]){effects=[];next(effects);this.add(effects)}
+    for(let next of [lotus,clocks,tides,goldenThread,wake,stardust,shootingStars]){effects=[];next(effects);this.add(effects)}
     await indicate('正在装填第一场烟花');
     for(let next of [gala,salute]){effects=[];next(effects);this.add(effects);await waitPaint()}
     await indicate('正在把名字写进烟花');
@@ -4441,13 +4565,16 @@ class MoonRiver {
       }
       if(amb>0){
         q.t=30.048+amb;
+        this.px+=(this.tpx-this.px)*.055;
+        this.py+=(this.tpy-this.py)*.055;
         const e=sm(0.,2.4,amb);
         const roll=Math.atan2(q.right[1],q.up[1]);
         const fov=2*Math.atan(1/q.eye[3])*180/pi;
         const R3=q.right.slice(0,3);
-        const p=V(V(q.eye.slice(0,3),R3,e*(1.6*sin(amb*.19)+.5*sin(amb*.47+1.3))),q.up,e*(.7*sin(amb*.15+.6)+.25*sin(amb*.39)));
-        const dir=normal(V(V(q.front,R3,e*.010*sin(amb*.11+.4)),q.up,e*.006*sin(amb*.13+2.)));
-        Object.assign(q,lens(p,V(p,dir),roll*180/pi+e*.4*sin(amb*.21),fov,ar));
+        const pxOff=e*this.px*1.9, pyOff=e*(-this.py)*.95;
+        const p=V(V(q.eye.slice(0,3),R3,e*(1.5*sin(amb*.19)+.45*sin(amb*.47+1.3))+pxOff),q.up,e*(.65*sin(amb*.15+.6)+.22*sin(amb*.39))+pyOff);
+        const dir=normal(V(V(q.front,R3,e*(.010*sin(amb*.11+.4)+this.px*.016)),q.up,e*(.006*sin(amb*.13+2.)-this.py*.010)));
+        Object.assign(q,lens(p,V(p,dir),roll*180/pi+e*(.38*sin(amb*.21)-this.px*.45),fov,ar));
         q.whale=[q.whale[0],q.whale[1]+e*1.4*sin(amb*.33),q.whale[2],q.whale[3]];
         q.pod=[q.pod[0],q.pod[1]+e*1.1*sin(amb*.29+1.7),q.pod[2],q.pod[3]];
       }
@@ -4504,20 +4631,45 @@ class MoonRiver {
    const q=this.viewAt(t);
    const k=++this.randomNumber;
    const side=k%2?1:-1;
-   const x=.5+side*(.22+.14*Math.random()), y=.74+.16*Math.random();
+   const x=.5+side*(.22+.14*Math.random()), y=.74+.15*Math.random();
    const src=q.eye.slice(0,3);
    const ray=normal(V(V(mul(q.front,q.eye[3]),q.right.slice(0,3),(2*x-1)*this.ar),q.up,2*y-1));
-   const D=120+Math.random()*40;
+   const D=118+Math.random()*38;
    const pt=V(src,ray,D);
    if(pt[1]<24)pt[1]=24+Math.random()*10;
-   const soft=[['peony','sun pearl lemon'],['willow','lemon sun'],['silk','rose pearl aqua'],['chrysanthemum','aqua silver pearl'],['peony','pink rose pearl']];
+   const soft=[['brocade','sun lemon pearl'],['heart','rose pink pearl'],['saturn','aqua pearl lemon'],['peony','sun pearl lemon'],['silk','rose pearl aqua'],['chrysanthemum','aqua silver pearl']];
    const ptn=soft[k%soft.length];
    const pack=new Fireworks(911337+k*131),effects=[],items=[];
-   const R=clamp(D*.2/q.eye[3],1.8,11.);
-   pack.shell(t,pt,R,...ptn,.5,{g:clamp(R*.3,.8,5.),life:.95,power:.72});
+   const R=clamp(D*.21/q.eye[3],2.2,11.8);
+   pack.shell(t,pt,R,...ptn,.54,{g:clamp(R*(ptn[0]==='heart'?.20:.30),.8,5.),life:.98,power:.78});
    pack.pack(effects);
    this.add(effects,items);this.extra.push(items);
-   if(this.extra.length>5)this.remove(this.extra.shift())
+   if(this.extra.length>6)this.remove(this.extra.shift());
+   return (x-.5)*1.4;
+ }
+ grandSalute(t){
+   const q=this.viewAt(t);
+   const src=q.eye.slice(0,3);
+   const k=++this.randomNumber;
+   const pack=new Fireworks(772027+k*197),effects=[],items=[];
+   const spots=[
+     {dt:0.00, x:.24, y:.70, pat:'brocade', col:'sun lemon pearl', sc:.56},
+     {dt:0.16, x:.76, y:.70, pat:'brocade', col:'sun lemon pearl', sc:.56},
+     {dt:0.36, x:.17, y:.60, pat:'saturn', col:'aqua pearl silver', sc:.52},
+     {dt:0.52, x:.83, y:.60, pat:'saturn', col:'rose pink pearl', sc:.52},
+     {dt:0.78, x:.52, y:.79, pat:'heart', col:'rose coral pearl', sc:.62}
+   ];
+   for(const sp of spots){
+     const ray=normal(V(V(mul(q.front,q.eye[3]),q.right.slice(0,3),(2*sp.x-1)*this.ar),q.up,2*sp.y-1));
+     const D=112;
+     const pt=V(src,ray,D);
+     if(pt[1]<22)pt[1]=22;
+     const R=clamp(D*.22/q.eye[3],2.6,12.5);
+     pack.shell(t+sp.dt,pt,R,sp.pat,sp.col,sp.sc,{g:clamp(R*(sp.pat==='heart'?.20:.29),.9,5.5),life:1.02,power:.90});
+   }
+   pack.pack(effects);
+   this.add(effects,items);this.extra.push(items);
+   if(this.extra.length>6)this.remove(this.extra.shift());
  }
  clearExtras(){for(let arr of this.extra)this.remove(arr);this.extra.length=0;this.rig=null}
  burst(t,x,y){
@@ -4528,15 +4680,16 @@ class MoonRiver {
     let D=min(t>3.3&&t<8.94?16.:41.+k%4*2,ray[1]<0?max(2.,-.84*src[1]/ray[1]):90.);
     let pt=V(src,ray,D);
     if(pt[1]<1.2)pt[1]=1.2;
-    let patterns=[['peony','rose coral lemon'],['bloom','aqua jade silver'],['spin','violet pink lemon'],['chrysanthemum','sun pearl silver'],['silk','ruby rose pearl']];
+    let patterns=[['heart','rose pink pearl'],['saturn','aqua pearl lemon'],['brocade','sun lemon pearl'],['peony','rose coral lemon'],['bloom','aqua jade silver'],['chrysanthemum','sun pearl silver']];
     let pack=new Fireworks(427774+k*77),effects=[],items=[];
-    let R=clamp(D*.37/q.eye[3],2.0,18.2);
+    let R=clamp(D*.38/q.eye[3],2.2,18.8);
     const ptn=patterns[k%patterns.length];
-    pack.shell(t,pt,R,...ptn,.62,{g:clamp(R*.34,1.0,7.5),life:.92,power:.95});
-    pack.shell(t+.04,pt,R*.62,'chrysanthemum','sun pearl lemon',.42,{g:clamp(R*.28,.8,6.),life:.78,power:.86});
+    const gScale=ptn[0]==='heart'?.22:.33;
+    pack.shell(t,pt,R,...ptn,.64,{g:clamp(R*gScale,1.0,7.2),life:.96,power:.98});
+    if(ptn[0]!=='heart') pack.shell(t+.04,pt,R*.58,'chrysanthemum','sun pearl lemon',.38,{g:clamp(R*.26,.8,5.6),life:.78,power:.84});
     pack.pack(effects);
     this.add(effects,items);this.extra.push(items);
-    if(this.extra.length>5)this.remove(this.extra.shift())
+    if(this.extra.length>6)this.remove(this.extra.shift())
  }
 }
 
@@ -4632,67 +4785,85 @@ function updateMetadata(){
   }
 }
 
-/* ---------- 3. Warm Cinematic Felt-Piano + Velvet String Pad Film Score (F Major, Click-Only) ---------- */
+/* ---------- 3. Spatial Cinema Score + Synthesized Firework Foley & Whale Song (F Major, Click-Only) ---------- */
 const soundEngine=(()=>{
-  let ctx=null, master=null, comp=null, warmEQ=null, masterLP=null, reverb=null;
-  let enabled=false, userMuted=false, timer=null, idleStep=0, lastPlayedIdx=-1, pausedHidden=false;
+  let ctx=null, master=null, comp=null, warmEQ=null, masterLP=null, reverb=null, foleyBus=null, noiseBuf=null;
+  let enabled=false, userMuted=false, timer=null, idleStep=0, lastPlayedIdx=-1, lastFoleyIdx=-1, pausedHidden=false;
 
-  // Warm F Major frequencies (cozy, nostalgic, intimate New Year mood)
+  // Warm F Major frequencies
   const N={
-    C3:130.81, D3:146.83, E3:164.81, F3:174.61, G3:196.00, A3:220.00, Bb3:233.08,
+    F2:87.31, G2:98.00, A2:110.00, Bb2:116.54, C3:130.81, D3:146.83, E3:164.81, F3:174.61, G3:196.00, A3:220.00, Bb3:233.08,
     C4:261.63, D4:293.66, E4:329.63, F4:349.23, G4:392.00, A4:440.00, Bb4:466.16,
     C5:523.25, D5:587.33, E5:659.25, F5:698.46, G5:783.99, A5:880.00, Bb5:932.33, C6:1046.50
   };
 
-  // 30-second composed film score cues synced to exact animation moments (time in seconds)
-  // Each cue: { t, pad?, bass?, melody?, arp?, celesta?, dur? }
+  // 30-second composed film score cues synced to exact animation acts
   const SCORE=[
-    // Act 1 (0-5s): Silver Heart & Countdown — delicate felt piano in warm candlelight
     {t:0.05, pad:[N.F3,N.C4,N.E4,N.A4], bass:N.F3, arp:[N.C4,N.E4,N.A4], melody:N.C5, dur:3.4},
     {t:1.15, melody:N.A4, celesta:N.F5, dur:2.2},
     {t:2.10, melody:N.G4, arp:[N.C4,N.F4], dur:2.2},
     {t:3.10, pad:[N.D3,N.A3,N.C4,N.F4], bass:N.D3, melody:N.A4, arp:[N.A3,N.F4], dur:2.8},
-    {t:4.15, melody:N.G4, celesta:N.C5, dur:2.0},
+    {t:4.10, melody:N.G4, celesta:N.C5, harp:[N.F3,N.C4,N.F4,N.A4,N.C5,N.F5], dur:2.2},
 
-    // Act 2 (5-10s): Golden Koi & Lantern Canal — heartwarming lyrical melody
-    {t:5.00, pad:[N.Bb3,N.D4,N.F4,N.A4], bass:N.Bb3*0.5, arp:[N.D4,N.F4,N.A4], melody:N.F4, dur:3.2},
+    {t:5.00, pad:[N.Bb3,N.D4,N.F4,N.A4], bass:N.Bb2, arp:[N.D4,N.F4,N.A4], melody:N.F4, dur:3.2},
     {t:5.85, melody:N.G4, dur:1.9},
     {t:6.65, melody:N.A4, celesta:N.F5, dur:2.1},
     {t:7.50, pad:[N.C3,N.G3,N.Bb3,N.E4], bass:N.C3, arp:[N.G3,N.C4,N.E4], melody:N.C5, dur:3.0},
     {t:8.35, melody:N.Bb4, dur:1.8},
     {t:9.15, melody:N.A4, arp:[N.C4,N.G4], celesta:N.G5, dur:2.2},
 
-    // Act 3 (10-16s): Giant Whale Breaching Over Moon — expansive warm strings & rising piano
-    {t:10.10, pad:[N.F3,N.A3,N.C4,N.E4], bass:N.F3*0.5, arp:[N.C4,N.F4,N.A4], melody:N.C5, dur:3.8},
+    {t:10.10, pad:[N.F3,N.A3,N.C4,N.E4], cello:N.F2, bass:N.F3*0.5, arp:[N.C4,N.F4,N.A4], melody:N.C5, dur:3.8},
     {t:11.10, melody:N.D5, celesta:N.A5, dur:2.2},
-    {t:12.05, pad:[N.D3,N.A3,N.E4,N.F4], bass:N.D3, arp:[N.A3,N.D4,N.F4], melody:N.F5, dur:3.4},
+    {t:12.05, pad:[N.D3,N.A3,N.E4,N.F4], cello:N.D3*0.5, bass:N.D3, arp:[N.A3,N.D4,N.F4], melody:N.F5, dur:3.4},
     {t:13.10, melody:N.E5, dur:2.1},
-    {t:14.05, pad:[N.G3*0.5,N.D4,N.F4,N.Bb4], bass:N.G3*0.5, arp:[N.D4,N.G4,N.Bb4], melody:N.D5, dur:3.2},
-    {t:15.05, pad:[N.C3,N.G3,N.Bb3,N.D4], bass:N.C3, arp:[N.G3,N.Bb3,N.C4,N.E4], melody:N.C5, dur:2.8},
+    {t:14.05, pad:[N.G2,N.D4,N.F4,N.Bb4], cello:N.G2, bass:N.G2, arp:[N.D4,N.G4,N.Bb4], melody:N.D5, dur:3.2},
+    {t:15.05, pad:[N.C3,N.G3,N.Bb3,N.D4], cello:N.C3*0.5, bass:N.C3, arp:[N.G3,N.Bb3,N.C4,N.E4], melody:N.C5, dur:2.8},
 
-    // Act 4 (16-24s): Name in Fireworks & 2027 Climax — radiant heartwarming swell
-    {t:16.05, pad:[N.Bb3*0.5,N.F3,N.A3,N.D4], bass:N.Bb3*0.5, arp:[N.F3,N.Bb3,N.D4,N.F4,N.A4], melody:N.F5, celesta:N.A5, dur:3.6},
+    {t:16.05, pad:[N.Bb2,N.F3,N.A3,N.D4], cello:N.Bb2, bass:N.Bb2, harp:[N.Bb3,N.D4,N.F4,N.A4,N.D5,N.F5], melody:N.F5, celesta:N.A5, dur:3.6},
     {t:17.10, melody:N.E5, arp:[N.C4,N.G4], dur:2.2},
-    {t:17.85, pad:[N.C3,N.G3,N.C4,N.E4], bass:N.C3, arp:[N.G3,N.C4,N.E4,N.G4,N.C5], melody:N.G5, celesta:N.C6, dur:3.6},
-    {t:19.00, pad:[N.A3*0.5,N.E3,N.A3,N.C4], bass:N.A3*0.5, arp:[N.E4,N.A4,N.C5], melody:N.E5, dur:3.0},
-    {t:20.10, pad:[N.D3,N.A3,N.C4,N.F4], bass:N.D3, arp:[N.A3,N.D4,N.F4], melody:N.D5, celesta:N.A5, dur:3.0},
+    {t:17.85, pad:[N.C3,N.G3,N.C4,N.E4], cello:N.C3*0.5, bass:N.C3, harp:[N.C4,N.E4,N.G4,N.C5,N.E5,N.G5], melody:N.G5, celesta:N.C6, dur:3.6},
+    {t:19.00, pad:[N.A2,N.E3,N.A3,N.C4], cello:N.A2, bass:N.A2, arp:[N.E4,N.A4,N.C5], melody:N.E5, dur:3.0},
+    {t:20.10, pad:[N.D3,N.A3,N.C4,N.F4], cello:N.D3*0.5, bass:N.D3, arp:[N.A3,N.D4,N.F4], melody:N.D5, celesta:N.A5, dur:3.0},
     {t:21.25, melody:N.C5, arp:[N.F4,N.A4], dur:2.4},
-    {t:22.30, pad:[N.G3*0.5,N.D4,N.F4,N.Bb4], bass:N.G3*0.5, arp:[N.D4,N.G4,N.Bb4], melody:N.A4, celesta:N.F5, dur:3.2},
+    {t:22.30, pad:[N.G2,N.D4,N.F4,N.Bb4], bass:N.G2, arp:[N.D4,N.G4,N.Bb4], melody:N.A4, celesta:N.F5, dur:3.2},
     {t:23.45, pad:[N.C3,N.G3,N.Bb3,N.E4], bass:N.C3, arp:[N.G3,N.Bb3,N.E4], melody:N.G4, dur:2.8},
 
-    // Act 5 (24-30s): Dual Whales & Ending Promise — tender lingering home cadence (Fmaj9)
-    {t:24.65, pad:[N.Bb3*0.5,N.F3,N.A3,N.D4], bass:N.Bb3*0.5, arp:[N.F3,N.A3,N.D4], melody:N.A4, dur:3.4},
+    {t:24.65, pad:[N.Bb2,N.F3,N.A3,N.D4], bass:N.Bb2, arp:[N.F3,N.A3,N.D4], melody:N.A4, dur:3.4},
     {t:25.85, melody:N.G4, celesta:N.C5, dur:2.4},
     {t:26.85, pad:[N.C3,N.G3,N.Bb3,N.D4], bass:N.C3, arp:[N.G3,N.C4,N.D4], melody:N.G4, dur:3.0},
-    {t:27.95, pad:[N.F3,N.C4,N.G4,N.A4], bass:N.F3*0.5, arp:[N.C4,N.F4,N.G4,N.A4,N.C5], melody:N.F5, celesta:N.A5, dur:4.6}
+    {t:27.95, pad:[N.F3,N.C4,N.G4,N.A4], cello:N.F2, bass:N.F2, arp:[N.C4,N.F4,N.G4,N.A4,N.C5], melody:N.F5, celesta:N.A5, dur:4.8}
   ];
 
-  // Cozy cover nocturne progression when user enables music on home screen
+  // Spatial Cinema Foley Timeline (Whale Songs + Stereo Firework Booms & Sparkle Crackle)
+  const FOLEY=[
+    {t:10.55, type:'whale', pan:-0.25, pitch:1.0},
+    {t:14.39, type:'boom', pan:0.35, power:0.65, crackle:4},
+    {t:15.68, type:'boom', pan:0.45, power:0.72, crackle:5},
+    {t:16.21, type:'boom', pan:-0.45, power:0.86, crackle:7},
+    {t:16.64, type:'boom', pan:0.0, power:0.78, crackle:7},
+    {t:17.97, type:'boom', pan:0.0, power:1.0, crackle:10},
+    {t:18.58, type:'boom', pan:-0.42, power:0.82, crackle:7},
+    {t:21.08, type:'boom', pan:0.28, power:0.75, crackle:6},
+    {t:22.85, type:'whale', pan:0.22, pitch:1.25},
+    {t:25.17, type:'boom', pan:0.50, power:0.95, crackle:9},
+    {t:26.56, type:'boom', pan:0.30, power:0.80, crackle:6},
+    {t:28.84, type:'boom', pan:-0.35, power:0.88, crackle:8},
+    {t:29.06, type:'boom', pan:0.15, power:0.92, crackle:9}
+  ];
+
   const IDLE_CHORDS=[
     {pad:[N.F3,N.C4,N.E4,N.A4], arp:[N.F3,N.C4,N.E4,N.A4], mel:N.C5},
     {pad:[N.D3,N.A3,N.C4,N.F4], arp:[N.D3,N.A3,N.C4,N.F4], mel:N.A4},
-    {pad:[N.Bb3*0.5,N.F3,N.A3,N.D4], arp:[N.F3,N.Bb3,N.D4,N.F4], mel:N.G4},
+    {pad:[N.Bb2,N.F3,N.A3,N.D4], arp:[N.F3,N.Bb3,N.D4,N.F4], mel:N.G4},
     {pad:[N.C3,N.G3,N.Bb3,N.E4], arp:[N.C3,N.G3,N.C4,N.E4], mel:N.A4}
+  ];
+  const WALLPAPER_CHORDS=[
+    {pad:[N.F3,N.C4,N.G4,N.A4], arp:[N.F3,N.C4,N.G4,N.A4], mel:N.C5, cel:N.A5},
+    {pad:[N.A2,N.E3,N.G3,N.C4], arp:[N.A3,N.C4,N.E4,N.G4], mel:N.E5},
+    {pad:[N.D3,N.A3,N.E4,N.F4], arp:[N.D3,N.A3,N.C4,N.F4], mel:N.A4, cel:N.F5},
+    {pad:[N.Bb2,N.F3,N.A3,N.D4], arp:[N.F3,N.A3,N.D4,N.F4], mel:N.G4},
+    {pad:[N.G2,N.D3,N.F3,N.A3], arp:[N.G3,N.Bb3,N.D4,N.F4], mel:N.A4, cel:N.D5},
+    {pad:[N.C3,N.G3,N.Bb3,N.D4], arp:[N.C3,N.G3,N.Bb3,N.E4], mel:N.G4}
   ];
   const SPARKS=[N.F5,N.G5,N.A5,N.C6,N.D5];
 
@@ -4705,12 +4876,36 @@ const soundEngine=(()=>{
       for(let i=0;i<len;i++){
         const env=Math.pow(1-i/len,2.65);
         const white=Math.random()*2-1;
-        // Soft low-passed diffuse hall tail (zero metallic ringing)
         lp=lp*0.72+white*0.28;
         d[i]=lp*env*(ch===0?0.34:0.32);
       }
     }
     return buf;
+  }
+
+  function createNoiseBuf(ac){
+    const len=Math.floor(ac.sampleRate*1.6);
+    const buf=ac.createBuffer(1,len,ac.sampleRate);
+    const d=buf.getChannelData(0);
+    let b0=0,b1=0,b2=0;
+    for(let i=0;i<len;i++){
+      const w=Math.random()*2-1;
+      b0=0.99765*b0+w*0.099046;
+      b1=0.96300*b1+w*0.2965164;
+      b2=0.57000*b2+w*1.0526913;
+      d[i]=(b0+b1+b2+w*0.1848)*0.11;
+    }
+    return buf;
+  }
+
+  function connectPan(node, dest, pan){
+    if(ctx&&typeof ctx.createStereoPanner==='function'&&pan){
+      const p=ctx.createStereoPanner();
+      p.pan.setValueAtTime(Math.max(-0.85,Math.min(0.85,pan)),ctx.currentTime);
+      node.connect(p);p.connect(dest);
+    }else{
+      node.connect(dest);
+    }
   }
 
   function ensure(){
@@ -4723,11 +4918,11 @@ const soundEngine=(()=>{
     master.gain.setValueAtTime(0.0001,ctx.currentTime);
 
     comp=ctx.createDynamicsCompressor();
-    comp.threshold.setValueAtTime(-16,ctx.currentTime);
+    comp.threshold.setValueAtTime(-15,ctx.currentTime);
     comp.knee.setValueAtTime(18,ctx.currentTime);
     comp.ratio.setValueAtTime(3.5,ctx.currentTime);
-    comp.attack.setValueAtTime(0.02,ctx.currentTime);
-    comp.release.setValueAtTime(0.25,ctx.currentTime);
+    comp.attack.setValueAtTime(0.015,ctx.currentTime);
+    comp.release.setValueAtTime(0.24,ctx.currentTime);
 
     warmEQ=ctx.createBiquadFilter();
     warmEQ.type='peaking';
@@ -4737,19 +4932,26 @@ const soundEngine=(()=>{
 
     masterLP=ctx.createBiquadFilter();
     masterLP.type='lowpass';
-    masterLP.frequency.setValueAtTime(2200,ctx.currentTime);
+    masterLP.frequency.setValueAtTime(2400,ctx.currentTime);
     masterLP.Q.setValueAtTime(0.55,ctx.currentTime);
 
-    const dry=ctx.createGain();dry.gain.setValueAtTime(0.76,ctx.currentTime);
-    const wet=ctx.createGain();wet.gain.setValueAtTime(0.54,ctx.currentTime);
+    foleyBus=ctx.createGain();
+    foleyBus.gain.setValueAtTime(0.72,ctx.currentTime);
 
+    const dry=ctx.createGain();dry.gain.setValueAtTime(0.76,ctx.currentTime);
+    const wet=ctx.createGain();wet.gain.setValueAtTime(0.56,ctx.currentTime);
+
+    noiseBuf=createNoiseBuf(ctx);
     try{
       reverb=ctx.createConvolver();
       reverb.buffer=createWarmImpulse(ctx);
       masterLP.connect(dry);dry.connect(warmEQ);
       masterLP.connect(reverb);reverb.connect(wet);wet.connect(warmEQ);
+      foleyBus.connect(dry);
+      foleyBus.connect(reverb);
     }catch(_){
       masterLP.connect(warmEQ);
+      foleyBus.connect(warmEQ);
     }
 
     warmEQ.connect(comp);
@@ -4758,8 +4960,8 @@ const soundEngine=(()=>{
     return true;
   }
 
-  // Instrument 1: Warm Felt Upright Piano (acoustic warmth via decaying filter & subtle detune)
-  function playFeltPiano(freq, startAt, dur, vol){
+  // Instrument 1: Warm Felt Upright Piano
+  function playFeltPiano(freq, startAt, dur, vol, pan=0){
     if(!ctx||!masterLP||freq<=0) return;
     const lp=ctx.createBiquadFilter();
     lp.type='lowpass';
@@ -4773,12 +4975,10 @@ const soundEngine=(()=>{
     g.gain.exponentialRampToValueAtTime(vol*0.42,startAt+0.42);
     g.gain.exponentialRampToValueAtTime(0.0001,startAt+dur);
 
-    // Dual slightly detuned fundamentals for cozy wooden resonance
     const o1=ctx.createOscillator();o1.type='sine';o1.frequency.setValueAtTime(freq,startAt);
     const o2=ctx.createOscillator();o2.type='triangle';o2.frequency.setValueAtTime(freq*1.0012,startAt);
     const g2=ctx.createGain();g2.gain.setValueAtTime(0.24,startAt);
 
-    // Soft 2nd harmonic warmth
     const o3=ctx.createOscillator();o3.type='sine';o3.frequency.setValueAtTime(freq*2,startAt);
     const g3=ctx.createGain();g3.gain.setValueAtTime(0.18,startAt);
     g3.gain.exponentialRampToValueAtTime(0.0001,startAt+dur*0.48);
@@ -4786,7 +4986,7 @@ const soundEngine=(()=>{
     o1.connect(lp);
     o2.connect(g2);g2.connect(lp);
     o3.connect(g3);g3.connect(lp);
-    lp.connect(g);g.connect(masterLP);
+    lp.connect(g);connectPan(g,masterLP,pan);
 
     o1.start(startAt);o2.start(startAt);o3.start(startAt);
     const stopAt=startAt+dur+0.08;
@@ -4797,7 +4997,7 @@ const soundEngine=(()=>{
   function playWarmPad(freqs, startAt, dur, vol){
     if(!ctx||!masterLP||!freqs||!freqs.length) return;
     const lp=ctx.createBiquadFilter();
-    lp.type='lowpass';lp.frequency.setValueAtTime(920,startAt);
+    lp.type='lowpass';lp.frequency.setValueAtTime(940,startAt);
 
     const g=ctx.createGain();
     g.gain.setValueAtTime(0.0001,startAt);
@@ -4816,29 +5016,138 @@ const soundEngine=(()=>{
     });
   }
 
-  // Instrument 3: Delicate Music-Box Celesta Sparkle
-  function playCelesta(freq, startAt, dur, vol){
+  // Instrument 3: Warm Concert Cello Foundation (for Whale Breach & Climax)
+  function playCello(freq, startAt, dur, vol){
+    if(!ctx||!masterLP||freq<=0) return;
+    const lp=ctx.createBiquadFilter();
+    lp.type='lowpass';
+    lp.frequency.setValueAtTime(340,startAt);
+    lp.frequency.linearRampToValueAtTime(520,startAt+dur*0.35);
+    lp.frequency.exponentialRampToValueAtTime(240,startAt+dur);
+    const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,startAt);
+    g.gain.linearRampToValueAtTime(vol,startAt+0.55);
+    g.gain.exponentialRampToValueAtTime(0.0001,startAt+dur);
+    const o1=ctx.createOscillator();o1.type='sawtooth';o1.frequency.setValueAtTime(freq,startAt);
+    const o2=ctx.createOscillator();o2.type='sine';o2.frequency.setValueAtTime(freq*0.999,startAt);
+    const g1=ctx.createGain();g1.gain.setValueAtTime(0.32,startAt);
+    o1.connect(g1);g1.connect(lp);o2.connect(lp);
+    lp.connect(g);g.connect(masterLP);
+    o1.start(startAt);o2.start(startAt);
+    o1.stop(startAt+dur+0.1);o2.stop(startAt+dur+0.1);
+  }
+
+  // Instrument 4: Delicate Music-Box Celesta Sparkle
+  function playCelesta(freq, startAt, dur, vol, pan=0){
     if(!ctx||!masterLP||freq<=0) return;
     const g=ctx.createGain();
     g.gain.setValueAtTime(0.0001,startAt);
     g.gain.linearRampToValueAtTime(vol,startAt+0.015);
     g.gain.exponentialRampToValueAtTime(0.0001,startAt+dur);
     const o=ctx.createOscillator();o.type='sine';o.frequency.setValueAtTime(freq,startAt);
-    o.connect(g);g.connect(masterLP);
+    o.connect(g);connectPan(g,masterLP,pan);
     o.start(startAt);o.stop(startAt+dur+0.05);
+  }
+
+  // Instrument 5: Ethereal Harmonic Whale Song (haunting resonant F-major glide)
+  function playWhaleSong(startAt, pan=0, pitchScale=1.0){
+    if(!ctx||!masterLP) return;
+    const bp=ctx.createBiquadFilter();
+    bp.type='bandpass';bp.Q.setValueAtTime(4.2,startAt);
+    bp.frequency.setValueAtTime(340*pitchScale,startAt);
+    bp.frequency.exponentialRampToValueAtTime(540*pitchScale,startAt+1.35);
+    bp.frequency.exponentialRampToValueAtTime(310*pitchScale,startAt+3.4);
+
+    const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,startAt);
+    g.gain.linearRampToValueAtTime(0.115,startAt+0.85);
+    g.gain.exponentialRampToValueAtTime(0.0001,startAt+3.6);
+
+    const o=ctx.createOscillator();o.type='triangle';
+    o.frequency.setValueAtTime(N.F4*0.5*pitchScale,startAt);
+    o.frequency.exponentialRampToValueAtTime(N.C5*0.5*pitchScale,startAt+1.3);
+    o.frequency.exponentialRampToValueAtTime(N.A4*0.5*pitchScale,startAt+2.5);
+    o.frequency.exponentialRampToValueAtTime(N.F4*0.5*pitchScale,startAt+3.5);
+
+    const o2=ctx.createOscillator();o2.type='sine';
+    o2.frequency.setValueAtTime(N.F4*pitchScale,startAt);
+    o2.frequency.exponentialRampToValueAtTime(N.C5*pitchScale,startAt+1.3);
+    o2.frequency.exponentialRampToValueAtTime(N.A4*pitchScale,startAt+2.5);
+    const g2=ctx.createGain();g2.gain.setValueAtTime(0.42,startAt);
+
+    o.connect(bp);o2.connect(g2);g2.connect(bp);
+    bp.connect(g);connectPan(g,masterLP,pan);
+    o.start(startAt);o2.start(startAt);
+    o.stop(startAt+3.7);o2.stop(startAt+3.7);
+  }
+
+  // Foley: Realistic Distant Firework Boom + Shimmering Willow Crackle (Spatial Stereo!)
+  function playFireworkBoom(pan=0, power=0.75, crackleCount=6, delaySec=0){
+    if(!ctx||!foleyBus||!noiseBuf||!enabled||document.hidden) return;
+    const t0=ctx.currentTime+0.015+delaySec;
+    const p=Math.max(0.2,Math.min(1.1,power));
+
+    // Warm sub-bass acoustic punch (never harsh)
+    const sub=ctx.createOscillator();sub.type='sine';
+    sub.frequency.setValueAtTime(66+p*12,t0);
+    sub.frequency.exponentialRampToValueAtTime(26,t0+0.34);
+    const sg=ctx.createGain();
+    sg.gain.setValueAtTime(0.0001,t0);
+    sg.gain.linearRampToValueAtTime(0.14*p,t0+0.014);
+    sg.gain.exponentialRampToValueAtTime(0.0001,t0+0.42);
+    sub.connect(sg);connectPan(sg,foleyBus,pan);
+    sub.start(t0);sub.stop(t0+0.46);
+
+    // Diffuse river-distance muffled thunder burst
+    const src=ctx.createBufferSource();src.buffer=noiseBuf;
+    const lp=ctx.createBiquadFilter();lp.type='lowpass';
+    lp.frequency.setValueAtTime(420+p*260,t0);
+    lp.frequency.exponentialRampToValueAtTime(95,t0+0.85);
+    const ng=ctx.createGain();
+    ng.gain.setValueAtTime(0.0001,t0);
+    ng.gain.linearRampToValueAtTime(0.22*p,t0+0.025);
+    ng.gain.exponentialRampToValueAtTime(0.0001,t0+0.95);
+    src.connect(lp);lp.connect(ng);connectPan(ng,foleyBus,pan);
+    src.start(t0,Math.random()*0.4,1.0);
+
+    // Delicate golden micro-crackle cascade raining down after burst
+    for(let i=0;i<crackleCount;i++){
+      const ct=t0+0.18+Math.random()*0.82;
+      const cSrc=ctx.createBufferSource();cSrc.buffer=noiseBuf;
+      const bp=ctx.createBiquadFilter();bp.type='bandpass';
+      bp.frequency.setValueAtTime(3200+Math.random()*3600,ct);
+      bp.Q.setValueAtTime(2.6,ct);
+      const cg=ctx.createGain();
+      cg.gain.setValueAtTime(0.0001,ct);
+      cg.gain.linearRampToValueAtTime(0.032*p*(0.55+Math.random()*0.6),ct+0.006);
+      cg.gain.exponentialRampToValueAtTime(0.0001,ct+0.065);
+      cSrc.connect(bp);bp.connect(cg);
+      connectPan(cg,foleyBus,pan+(Math.random()-.5)*0.32);
+      cSrc.start(ct,Math.random()*0.9,0.08);
+    }
   }
 
   function triggerCue(cue){
     if(!ctx||!enabled||document.hidden) return;
     const now=ctx.currentTime+0.02;
     const dur=cue.dur||2.6;
-    if(cue.pad) playWarmPad(cue.pad,now,dur*1.18,0.13);
-    if(cue.bass) playFeltPiano(cue.bass,now,dur*1.1,0.16);
+    if(cue.pad) playWarmPad(cue.pad,now,dur*1.18,0.125);
+    if(cue.cello) playCello(cue.cello,now,dur*1.25,0.13);
+    if(cue.bass) playFeltPiano(cue.bass,now,dur*1.1,0.15,-0.15);
     if(cue.arp){
-      cue.arp.forEach((f,i)=>playFeltPiano(f,now+i*0.095,dur*0.85,0.105));
+      cue.arp.forEach((f,i)=>playFeltPiano(f,now+i*0.095,dur*0.85,0.10,(i/(Math.max(1,cue.arp.length-1))-.5)*0.45));
     }
-    if(cue.melody) playFeltPiano(cue.melody,now+0.03,dur,0.22);
-    if(cue.celesta) playCelesta(cue.celesta,now+0.07,dur*0.75,0.065);
+    if(cue.harp){
+      cue.harp.forEach((f,i)=>playCelesta(f,now+i*0.062,dur*0.72,0.055,(i/(cue.harp.length-1)-.5)*0.7));
+    }
+    if(cue.melody) playFeltPiano(cue.melody,now+0.03,dur,0.21,0.08);
+    if(cue.celesta) playCelesta(cue.celesta,now+0.07,dur*0.75,0.062,0.22);
+  }
+
+  function triggerFoley(f){
+    if(!ctx||!enabled||document.hidden) return;
+    if(f.type==='whale') playWhaleSong(ctx.currentTime+0.02,f.pan||0,f.pitch||1);
+    else if(f.type==='boom') playFireworkBoom(f.pan||0,f.power||0.75,f.crackle||5,0);
   }
 
   function syncScoreToTime(t){
@@ -4849,26 +5158,37 @@ const soundEngine=(()=>{
         triggerCue(SCORE[i]);
       }
     }
+    for(let i=0;i<FOLEY.length;i++){
+      if(i>lastFoleyIdx && t>=FOLEY[i].t && t-FOLEY[i].t<0.5){
+        lastFoleyIdx=i;
+        triggerFoley(FOLEY[i]);
+      }
+    }
   }
 
   function resetCursorForTime(t){
-    lastPlayedIdx=-1;
+    lastPlayedIdx=-1;lastFoleyIdx=-1;
     for(let i=0;i<SCORE.length;i++){
       if(SCORE[i].t<t-0.08) lastPlayedIdx=i;
+    }
+    for(let i=0;i<FOLEY.length;i++){
+      if(FOLEY[i].t<t-0.08) lastFoleyIdx=i;
     }
   }
 
   function scheduleIdle(){
     if(!enabled||!ctx||document.hidden||view==='play') return;
-    const c=IDLE_CHORDS[idleStep%IDLE_CHORDS.length];
+    const wall=view==='end';
+    const bank=wall?WALLPAPER_CHORDS:IDLE_CHORDS;
+    const c=bank[idleStep%bank.length];
     idleStep++;
     const now=ctx.currentTime+0.04;
-    const wall=view==='end';
-    const k=wall?0.82:1;
-    playWarmPad(c.pad,now,wall?5.4:3.6,0.11*k);
-    c.arp.forEach((f,i)=>playFeltPiano(f,now+i*(wall?0.38:0.26),wall?3.2:2.5,0.11*k));
-    playFeltPiano(c.mel,now+(wall?1.6:1.15),wall?3.2:2.4,0.16*k);
-    timer=setTimeout(scheduleIdle,wall?4600:3100);
+    const k=wall?0.80:1;
+    playWarmPad(c.pad,now,wall?5.6:3.6,0.105*k);
+    c.arp.forEach((f,i)=>playFeltPiano(f,now+i*(wall?0.42:0.26),wall?3.4:2.5,0.105*k,(i/3-.5)*0.45));
+    playFeltPiano(c.mel,now+(wall?1.75:1.15),wall?3.3:2.4,0.155*k,0.12);
+    if(wall&&c.cel) playCelesta(c.cel,now+2.4,2.8,0.045,0.28);
+    timer=setTimeout(scheduleIdle,wall?4800:3100);
   }
 
   function syncBtn(){
@@ -4886,7 +5206,7 @@ const soundEngine=(()=>{
     const now=ctx.currentTime;
     master.gain.cancelScheduledValues(now);
     master.gain.setValueAtTime(Math.max(0.0001,master.gain.value),now);
-    master.gain.linearRampToValueAtTime(0.26,now+0.95);
+    master.gain.linearRampToValueAtTime(0.28,now+0.95);
     if(timer){clearTimeout(timer);timer=null}
     if(view==='play'){
       resetCursorForTime(time);
@@ -4941,16 +5261,25 @@ const soundEngine=(()=>{
     if(view==='end'&&timer){clearTimeout(timer);timer=null}
   }
 
-  function spark(){
+  function spark(pan=0, loud=true){
     if(!enabled||!ctx||document.hidden) return;
     const f=SPARKS[(Math.random()*SPARKS.length)|0];
-    playCelesta(f,ctx.currentTime+0.02,1.5,0.085);
+    playCelesta(f,ctx.currentTime+0.02,1.5,loud?0.08:0.042,pan);
+    playFireworkBoom(pan,loud?0.62:0.30,loud?5:3,0.02);
+  }
+
+  function saluteFoley(){
+    if(!enabled||!ctx||document.hidden) return;
+    const seq=[[-0.45,0.00,0.72],[0.45,0.16,0.72],[-0.62,0.36,0.68],[0.62,0.52,0.68],[0.05,0.78,0.92]];
+    for(const [p,d,pw] of seq) playFireworkBoom(p,pw,6,d);
+    const now=ctx.currentTime+0.05;
+    [N.F4,N.A4,N.C5,N.F5,N.A5,N.C6].forEach((f,i)=>playCelesta(f,now+i*0.075,2.1,0.05,(i/5-.5)*0.7));
   }
 
   function flourish(){
     if(!enabled||!ctx||document.hidden) return;
     const now=ctx.currentTime+0.03;
-    [N.F3,N.C4,N.F4,N.A4,N.C5,N.F5].forEach((f,i)=>playFeltPiano(f,now+i*0.09,3.2,0.14));
+    [N.F3,N.C4,N.F4,N.A4,N.C5,N.F5].forEach((f,i)=>playFeltPiano(f,now+i*0.09,3.2,0.14,(i/5-.5)*0.5));
   }
 
   function onVisibility(hidden){
@@ -4966,14 +5295,14 @@ const soundEngine=(()=>{
       if(ctx.state==='suspended') ctx.resume().catch(()=>{});
       const now=ctx.currentTime;
       master.gain.cancelScheduledValues(now);
-      master.gain.linearRampToValueAtTime(0.26,now+0.6);
+      master.gain.linearRampToValueAtTime(0.28,now+0.6);
       if(view!=='play') scheduleIdle();
     }
   }
 
   return {
     get isPlaying(){return enabled},
-    start,stop,toggle,onPlayStart,onReturnHome,syncScoreToTime,resetCursorForTime,spark,flourish,onVisibility,startWallpaperMusic,endWallpaper
+    start,stop,toggle,onPlayStart,onReturnHome,syncScoreToTime,resetCursorForTime,spark,saluteFoley,flourish,onVisibility,startWallpaperMusic,endWallpaper
   };
 })();
 
@@ -4981,8 +5310,57 @@ const soundEngine=(()=>{
 const clip=30.048;
 let canvas=arena, engine=null, aspect=0, cardHash='', lastFrame=0, view='loading', start=0, time=0, anim=0, raf=0;
 let toastToken=0, hideToken=0, aspectToken=0, beforeSeek=false, dragging=false;
-let climaxPlayed=false;
+let climaxPlayed=false, lastSubText='', pressTimer=0, longPressed=false;
 let wallRaf=0, wallStart=0, wallAmb=0, wallLast=0, wallHiddenAt=0, wallTimer=0, wallMusicTimer=0, downXY=[0,0];
+
+function getSubtitles(){
+  const act4=gift.hasCustomTo
+    ? '漫天烟火为你盛开，愿新岁万事胜意'
+    : '漫天烟火盛开，愿新岁被世界温柔以待';
+  return [
+    [0.85, 3.75, '旧岁将尽，星河为你亮起'],
+    [5.15, 8.55, '穿过万家灯火，奔赴一场零点之约'],
+    [11.15, 14.85, '当巨鲸跃过月色，所有遗憾都被晚风带走'],
+    [16.45, 20.35, act4],
+    [22.50, 25.55, '山海相逢，岁岁常安']
+  ];
+}
+
+function updateSubtitle(){
+  const el=$('subtitle');
+  if(!el) return;
+  if(view!=='play'&&view!=='pause'){
+    if(lastSubText){el.classList.remove('is-shown');lastSubText=''}
+    return;
+  }
+  let txt='';
+  for(const [a,b,line] of getSubtitles()){
+    if(time>=a&&time<=b){txt=line;break}
+  }
+  if(txt!==lastSubText){
+    lastSubText=txt;
+    if(txt){
+      el.textContent='';
+      const parts=txt.split('，');
+      parts.forEach((p,idx)=>{
+        const sp=document.createElement('span');
+        sp.className='sub-clause';
+        sp.textContent=idx<parts.length-1?(p+'，'):p;
+        el.appendChild(sp);
+      });
+      el.classList.add('is-shown');
+    }else el.classList.remove('is-shown');
+  }
+}
+
+function triggerGrandSalute(){
+  if(!engine||reduceMotion) return;
+  if(view==='home'){begin(0);return}
+  const tNow=view==='end'?(clip+wallAmb):time;
+  if(view==='pause') begin(time>=clip-.05?0:time);
+  engine.grandSalute(tNow+.04);
+  soundEngine.saluteFoley();
+}
 
 // Dynamic Resolution Scaling (DRS) Governor
 const DRS_STEPS=[1.0, 0.84, 0.70, 0.58];
@@ -5023,6 +5401,7 @@ function state(v){
   $('welcome').inert=v!=='home';
   document.querySelector('.hud').inert=['home','loading'].includes(v);
   updateFinaleSignature();
+  updateSubtitle();
   controls();
 }
 
@@ -5104,6 +5483,7 @@ function fit(){
   if(ww!==engine.w||hh!==engine.h) engine.size(ww,hh);
   newScore();
   if(view==='home') engine.draw(anim||1.22,true);
+  else if(view==='end') engine.draw(clip+wallAmb);
   else engine.draw(time);
 }
 
@@ -5113,6 +5493,7 @@ function sync(){
   const s=Math.floor(time);
   $('readout').textContent='00:'+String(s).padStart(2,'0');
   updateFinaleSignature();
+  updateSubtitle();
 }
 
 function halt(){
@@ -5145,7 +5526,10 @@ function scheduleAmbientBurst(delay){
   clearTimeout(wallTimer);
   wallTimer=setTimeout(()=>{
     if(view!=='end'||!engine||reduceMotion) return;
-    if(!document.hidden) engine.ambientBurst(clip+wallAmb+.05);
+    if(!document.hidden){
+      const pan=engine.ambientBurst(clip+wallAmb+.05);
+      soundEngine.spark(pan||0,false);
+    }
     scheduleAmbientBurst(4000+Math.random()*2200);
   },delay);
 }
@@ -5252,25 +5636,27 @@ function toggle(){
 }
 
 function pop(ev){
+  if(longPressed){longPressed=false;return}
   if(view==='home'){begin();return}
   if(!engine) return;
+  const pan=(ev.clientX/innerWidth-.5)*1.5;
   if(view==='end'){
     const mx=ev.clientX-downXY[0], my=ev.clientY-downXY[1];
     if(mx*mx+my*my>144||reduceMotion||!wallRaf) return;
     engine.burst(clip+wallAmb,ev.clientX/innerWidth,1-ev.clientY/innerHeight);
-    soundEngine.spark();
+    soundEngine.spark(pan,true);
     return;
   }
   if(view!=='play') return;
   engine.burst(time,ev.clientX/innerWidth,1-ev.clientY/innerHeight);
-  soundEngine.spark();
+  soundEngine.spark(pan,true);
 }
 
 function resetRig(redraw=true){
   if(!engine) return;
   engine.rig=null;
   document.body.classList.remove('explore');
-  if(redraw) engine.draw(time);
+  if(redraw) engine.draw(view==='end'?(clip+wallAmb):time);
 }
 
 function hookOrbit(){
@@ -5281,7 +5667,7 @@ function hookOrbit(){
     dx+=x;dy+=y;dz*=z;
     if(!req) req=requestAnimationFrame(()=>{
       req=0;
-      if(allow()){engine.orbit(time,dx,dy,dz);document.body.classList.add('explore')}
+      if(allow()){engine.orbit(view==='end'?(clip+wallAmb):time,dx,dy,dz);document.body.classList.add('explore')}
       dx=dy=0;dz=1;
     });
   }
@@ -5312,6 +5698,7 @@ function connect(){
   $('play').onclick=()=>begin(0);
   $('pause').onclick=toggle;
   $('restart').onclick=()=>begin(0);
+  $('salute-btn').onclick=()=>triggerGrandSalute();
   $('home').onclick=idle;
   $('music-btn').onclick=()=>soundEngine.toggle();
   $('seek').onpointerdown=()=>{dragging=true;beforeSeek=view==='play';if(beforeSeek)stop();controls()};
@@ -5343,12 +5730,29 @@ function connect(){
   window.addEventListener('keydown',e=>{
     if(view==='loading') return;
     if(e.code==='Space'&&!(e.target instanceof HTMLInputElement)){e.preventDefault();toggle()}
+    if((e.key==='f'||e.key==='F')&&!(e.target instanceof HTMLInputElement)){triggerGrandSalute()}
     if(e.key==='Escape'&&!document.fullscreenElement&&view!=='home') idle();
     if(e.key==='Tab') controls();
   });
-  window.addEventListener('pointermove',()=>{if(view==='play'||view==='end')controls()},{passive:true});
+  window.addEventListener('pointermove',e=>{
+    if(view==='play'||view==='end') controls();
+    if(engine&&view==='end'&&!e.buttons){
+      engine.tpx=(e.clientX/innerWidth-.5)*2;
+      engine.tpy=(e.clientY/innerHeight-.5)*2;
+    }
+    if(pressTimer&&Math.hypot(e.clientX-downXY[0],e.clientY-downXY[1])>12){clearTimeout(pressTimer);pressTimer=0}
+  },{passive:true});
   window.addEventListener('pointerdown',controls,{passive:true});
-  canvas.addEventListener('pointerdown',e=>{downXY=[e.clientX,e.clientY]},{passive:true});
+  canvas.addEventListener('pointerdown',e=>{
+    downXY=[e.clientX,e.clientY];longPressed=false;
+    clearTimeout(pressTimer);
+    if((view==='play'||view==='end')&&e.button===0){
+      pressTimer=setTimeout(()=>{
+        pressTimer=0;longPressed=true;triggerGrandSalute();
+      },460);
+    }
+  },{passive:true});
+  for(const ev of ['pointerup','pointercancel']) canvas.addEventListener(ev,()=>{clearTimeout(pressTimer);pressTimer=0},{passive:true});
   canvas.addEventListener('click',pop);
   window.addEventListener('resize',()=>{clearTimeout(aspectToken);aspectToken=setTimeout(()=>fit(),140)});
   if(motionMq){
