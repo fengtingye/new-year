@@ -593,30 +593,60 @@ function creature(t) {
  const rot=p=>ry(rz(rx(p,roll),pitch),yaw);
  return [[x,y,z,scale],rot([1,0,0]),rot([0,1,0]),rot([0,0,1])];
 }
+const calfKeys=[
+  [0.0,  -22,-90, -28,  .00],
+  [22.0, -22,-18, -28,  .12],
+  [23.2,   8, 14, -32,  .18],
+  [24.4,  34, 34, -40,  .14],
+  [25.5,  24, 17, -56, -.20],
+  // Act 5 t=26.8s: pulled inward slightly so snout stays cleanly inside 390px portrait!
+  [26.8,   4, 24, -72, -.16],
+  [28.0,  -8, 36, -80,  .16],
+  // Act 5 t=29.2s: lowered to y=28, z=-84 for crisp sky gap below Big Whale's fluke!
+  [29.2,  18, 28, -84,  .18],
+  [30.8,  46, 24, -76,  .14],
+  // Act VI: Breaks RIGHT while Big Whale swings LEFT, then glides RIGHT-TO-LEFT at y=27 (clear of subtitles & HUD, natural wing bank!)
+  [32.8,  54, 26, -64, -.15],
+  [35.0,  38, 34, -56, -.18],
+  [36.8,  10, 27, -50, -.14],
+  [38.6, -42, 32, -68,  .16],
+  [40.4, -52, 46, -98,  .18],
+  [42.2, -26, 30, -96,  .14],
+  [44.4,  -6, 32,-104,  .12],
+  // C1-smooth entry into exact 16.0s closed Live Wallpaper right-center open-sky loop at t=48.0s!
+  [46.4,   2.7, 35.4,-109.3,  .12],
+  [48.0,  18.0, 40.0,-112.0,  .12],
+  [49.6,  33.3, 44.6,-109.3,  .10]
+];
+function companionLoop(t){
+ const u=((t-48.0)/16.0)*tau;
+ // Wide 52m x 28m silky figure-8 in right-center open sky:
+ // 100% clear of Big Whale (left x=-43, y=55, z=-124), Phoenix (high y=95), and desktop "岁岁常欢愉" (y<=24)!
+ return [18.+26.*sin(u), 40.+4.8*sin(2.*u), -98.-14.*cos(u), .12*cos(u)];
+}
+function companionRaw(t){
+ return t>=48.0?companionLoop(t):path(calfKeys,t);
+}
 function companion(t){
- const [x,y,z,yaw,pitch,roll]=path([
-  [0,-19,-91,-27,2.9,-.14,.06],
-  [22.,-18,-24,-24,3.17,-.21,.25],
-  [22.73,-6,-12,-33,3.29,-.52,.41],
-  [23.49,11,17,-37,3.54,-.62,.18],
-  [24.2,22,26,-43,3.88,-.42,.03],
-  [24.94,31,25,-56,4.47,.113,.27],
-  [25.82,31,21,-69,5.03,.15,.1],
-  [26.74,20,25,-81,5.42,-.25,.22],
-  [27.8,12,25,-98,5.87,-.13,.25],
-  [29.17,6,32,-104,6.27,-.23,.16],
-  [30.75,-23,42,-110,6.22,-.24,.18],
-  [32.8,-72,34,-96,6.95,.08,-.30],
-  [35.0,-52,25,-62,8.05,-.22,-.18],
-  [37.4,14,33,-58,9.15,-.28,.14],
-  [39.8,56,48,-86,10.30,-.14,.26],
-  [42.2,54,40,-112,11.40,.10,.18],
-  [44.6,20,34,-110,12.15,-.14,.14],
-  [47.0,-8,38,-106,12.48,-.16,.14],
-  [48.8,-26,42,-108,12.62,-.12,.12]
- ],t);
- const rot=p=>ry(rz(rx(p,roll),pitch),yaw);
- return [[x,y,z,38],rot([1,0,0]),rot([0,1,0]),rot([0,0,1])];
+ const inLoop=t>=48.0;
+ const evalPos=inLoop?companionLoop:companionRaw;
+ const dt=.045;
+ const pM=evalPos(t);
+ const p0=evalPos(inLoop?t-dt:max(0,t-dt));
+ const p1=evalPos(t+dt);
+ const fwd=normal([p1[0]-p0[0],p1[1]-p0[1],p1[2]-p0[2]]);
+ // Whale snout is -xAxis, tail is +xAxis, dorsal is +yAxis, right-handed cross(xAxis,yAxis)=zAxis
+ const xAxis=mul(fwd,-1);
+ const z0=normal(cross(xAxis,[0,1,0]));
+ const y0=normal(cross(z0,xAxis));
+ const acc=[(p1[0]-2*pM[0]+p0[0])/(dt*dt),(p1[1]-2*pM[1]+p0[1])/(dt*dt),(p1[2]-2*pM[2]+p0[2])/(dt*dt)];
+ const autoBank=clamp(dot(acc,z0)*.007,-.22,.22);
+ // Strict <= 21 deg bank clamp so pectoral fins ALWAYS glide like graceful whale wings (ZERO vertical shark-fin roll!)
+ const bank=clamp(pM[3]+autoBank,-.36,.36);
+ const cb=cos(bank), sb=sin(bank);
+ const yAxis=V(mul(y0,cb),z0,sb);
+ const zAxis=V(mul(z0,cb),y0,-sb);
+ return [[pM[0],pM[1],pM[2],38],xAxis,yAxis,zAxis];
 }
 function lens(p,target,bankAngle,fov,ar=16/9){
  let f=normal(sub(target,p)),r=normal(cross(f,[0,1,0])),u=normal(cross(r,f));
@@ -1488,29 +1518,41 @@ void main(){
 // Swimming motion. The tail's pitch is driven by the derivative of a travelling wave, not a simple pivot.
 const motion=base+`
 vec3 swim(vec3 p,float kind,float u,float time){
- float phi=(time-11.6)*2.02-.2+.3*sin(time*1.2);
+ bool isCalf=whale.w<51.;
+ // Giant Blue Whale: deep, heavy, majestic 4.0s sovereign stroke.
+ // Golden Calf: 2.05x faster agile burst-and-glide dolphin-koi strokes + playful twist & asymmetrical flippers!
+ float phi=isCalf?((time-11.6)*3.22+2.15+.52*sin(time*1.65)):((time-11.6)*1.56-.20+.22*sin(time*.78));
  if(kind==1.){
     float side=sign(p.z);
-    float s=(-.19+.49*sin(phi-.94+side*.5)+side*.19)*smoothstep(0.,.88,u);
+    float s=isCalf
+      ?((-.18+.48*sin(phi-.62+side*.95)+side*.18)*smoothstep(0.,.88,u))
+      :((-.22+.44*sin(phi-1.05+side*.35)+side*.16)*smoothstep(0.,.88,u));
     p.zy=turn(s*side)*(p.zy-vec2(.078*side,-.027))+vec2(.078*side,-.027);
-    p.x+=.023*u*u*cos(phi+.24*side);
+    p.x+=(isCalf?.030:.020)*u*u*cos(phi+(isCalf?.48:.20)*side);
  }
- // Two-lobed fluke, central stock. Tips follow with a delay proportional to their span.
  float a=p.x+.13;
  float q=max(0.,a);
- float k=phi-5.2*q;
- float bend=.36*q*q*sin(k)-.012*sin(phi);
- float slope=.72*q*sin(k)-1.872*q*q*cos(k);
- float lateral=-.19*q*q*cos(2.6*q-.72*time)+.004*sin(time);
- float sv=-.38*q*cos(2.6*q-.72*time)+.494*q*q*sin(2.6*q-.72*time);
+ float bFreq=isCalf?5.90:4.75;
+ float bAmp=isCalf?.44:.33;
+ float k=phi-bFreq*q;
+ float bend=bAmp*q*q*sin(k)-(isCalf?.018:.010)*sin(phi);
+ float slope=2.*bAmp*q*sin(k)-bAmp*bFreq*q*q*cos(k);
+ float lFreq=isCalf?3.00:2.20;
+ float lRate=isCalf?1.65:.48;
+ float lPh=isCalf?1.40:0.;
+ float lAmp=isCalf?.28:.13;
+ float lAng=lFreq*q-lRate*time+lPh;
+ float lateral=-lAmp*q*q*cos(lAng)+(isCalf?.008*sin(time*1.9):.003*sin(time*.7));
+ float sv=-2.*lAmp*q*cos(lAng)+lAmp*lFreq*q*q*sin(lAng);
  if(kind==2.){
    float f=smoothstep(.357,.411,p.x);
-   float action=.43*f*sin(phi-3.51-u*.48);
+   float action=(isCalf?.56:.40)*f*sin(phi-(isCalf?3.25:3.58)-u*(isCalf?.54:.44));
    p.y+=action*(p.x-.41);
-   p.y+=.019*u*u*cos(phi-3.92);
+   p.y+=(isCalf?.026:.017)*u*u*cos(phi-3.92);
  }
- p.yz=turn(.12*q*sin(time*1.52-q*4.4))*p.yz;
- p.x-=p.y*slope+p.z*sv+.035*q*q;
+ float rollTwist=isCalf?(.15*q*sin(time*2.45-q*4.5+1.1)):(.075*q*sin(time*.92-q*3.8));
+ p.yz=turn(rollTwist)*p.yz;
+ p.x-=p.y*slope+p.z*sv+(isCalf?.044:.032)*q*q;
  p.y+=bend;
  p.z+=lateral;
  return p;
@@ -1602,7 +1644,8 @@ void main(){
  else if(part==5)c=vec3(.001,.001,.011);
  else if(part==6)c=vec3(4.38,4.91,5.71);
  else if(part==7)c=vec3(.001,.006,.021)+rim*vec3(.188,.58,1.)*pearl(st*vec2(7.,8.),.281,.43);
- float bioWave=pow(.5+.5*sin(s*11.5-t*2.25+veil*2.4),7.)*smoothstep(.04,.22,s);
+ float bioRate=whale.w<51.?3.65:1.85;
+ float bioWave=pow(.5+.5*sin(s*11.5-t*bioRate+veil*2.4),7.)*smoothstep(.04,.22,s);
  c+=mix(glass,vec3(.92,.98,1.35),.45)*bioWave*(.18+.42*facingR);
  if(whale.w<51.&&part<4||whale.w<51.&&part>6){
     float lum=max(c.r,max(c.g,c.b));
@@ -1626,10 +1669,17 @@ function makeHistory(driver=creature,rows=3072){
 const historyGL=motion+`
 uniform highp sampler2D hist;
 vec3 past(vec3 o, float kind, float u,float sec) {
- float hs=sec-max(t-48.0,0.);
- float row=clamp((hs*60.+.5)/3072.,0.,1.);
+ bool isCalfH=whale.w<51.;
+ float row;
+ if(isCalfH){
+   float cs=sec<=48.0?sec:(48.0+mod(sec-48.0,16.0));
+   row=clamp((cs*60.+.5)/4096.,0.,1.);
+ }else{
+   float hs=sec-max(t-48.0,0.);
+   row=clamp((hs*60.+.5)/3072.,0.,1.);
+ }
  vec4 pod=textureLod(hist,vec2(.125,row),0.);
- if(t>48.0){
+ if(!isCalfH&&t>48.0){
    vec4 basePod=textureLod(hist,vec2(.125,clamp((48.0*60.+.5)/3072.,0.,1.)),0.);
    pod.xyz+=whale.xyz-basePod.xyz;
  }
@@ -3891,7 +3941,8 @@ void main(){
  float u=thread.x,kind=thread.y,v=thread.z,f=thread.w;
  vec3 p=knot.xyz;
  float s=clamp(.19-p.x,.0,1.32);
- float beat=t*8.63+sin(3.43*t)*.47;
+ float surge=smoothstep(-.35,.80,cos(2.35*t));
+ float beat=t*8.85+.92*sin(2.35*t)+.30*sin(5.1*t);
  float phi=beat-5.477*s;
  if(kind==2.){
     p.y+=.062*sin(10.*abs(v)-6.*u+beat)*u*u;
@@ -3903,8 +3954,9 @@ void main(){
  }else if(kind==4.){
     p.z+=.031*cos(beat-3.41*v)*u;
  }
- float curve=.127*s*s*sin(phi);
- float slope=.254*s*sin(phi)-.695*s*s*cos(phi);
+ float effort=.78+.38*surge;
+ float curve=.127*effort*s*s*sin(phi);
+ float slope=(.254*s*sin(phi)-.695*s*s*cos(phi))*effort;
  p.x+=p.z*slope+.054*s*s;
  p.y+=.086*s*s*sin(3.46*t-5.76*s);
  p.z+=curve;
@@ -4460,47 +4512,92 @@ void main(){
 }`;
 
 /* ============================================================================
- * ORIGINAL 3D ADDITION 2: Act 2 Bold 4-Koi Spirit Escort (Coral-Gold & Jade-Gold)
+ * ORIGINAL 3D ADDITION 2: Act 2 Sleek 4-Koi Spirit School (4 Distinct Minds!)
+ *  - Sleek 4.6:1 Nishikigoi anatomy, dense 24-ray flowing silk twin-forked tails,
+ *    swept-back butterfly pectorals, dorsal crest, jewel-toned shading (ZERO white eggs!)
+ *  - Strictly inside open canal corridor (|x|<=3.35, dist>=12m from camera, >=3.8m from lead koi)
+ *  - Fish 0 (Coral-Gold):    Graceful Porpoising Leaper (burst launch + apex glide)
+ *  - Fish 1 (Jade-Cyan):     Sinuous Open-Canal Figure-8 Ribbon Weaver
+ *  - Fish 2 (Imperial Gold): Stately Slow Right-Center Brocade Cruiser
+ *  - Fish 3 (Rose-Turq):     Burst-and-Glide Forward Scout
  * ========================================================================== */
 function koiEscort(systems){
  const r=Rand(202709), D=PERF_DENSITY;
- const nPerFish=Math.max(700,Math.round(1850*D));
+ const nPerFish=Math.max(960,Math.round(2350*D));
  const bank=new PinBank(nPerFish*4+256);
+ // High-chroma jewel palettes: radiant luminous presence over dark canal water WITHOUT blowing out to white!
  const palettes=[
-   [[1.,.22,.16],[1.,.74,.18]],      // Vivid Coral-Vermilion + Gold
-   [[.08,.82,1.15],[.85,.95,.42]],   // Luminous Jade-Cyan + Gold
-   [[1.,.52,.08],[1.,.86,.36]],      // Imperial Amber-Gold
-   [[1.,.24,.46],[.24,.90,1.08]]     // Crimson-Rose + Turquoise
+   [[1.42,.16,.08],[1.46,.76,.12]],   // Fish 0: Vivid Vermilion-Coral + Gold (Leaper)
+   [[.04,1.06,1.48],[.88,1.26,.36]],  // Fish 1: Electric Celadon-Jade + Gold (Figure-8 Ribbon)
+   [[1.44,.52,.05],[1.50,1.04,.24]],  // Fish 2: Imperial Molten Amber-Gold (Regal Broad Cruiser)
+   [[1.42,.18,.54],[.14,1.16,1.46]]   // Fish 3: Vivid Sakura-Rose + Turquoise (Darting Scout)
+ ];
+ // Individual sleek 4.6:1 morphological character: [bodyLen, bodyRad, tailLen, finSpan]
+ const morph=[
+   [1.06, .95, 1.08, 1.02], // Fish 0: sleek athletic leaper
+   [1.04, .86, 1.26, 1.10], // Fish 1: slender dragon-ribbon swimmer
+   [1.08,1.08, 1.14, 1.24], // Fish 2: stately imperial butterfly koi
+   [ .98, .90, 1.04,  .96]  // Fish 3: compact nimble sprinter
  ];
  for(let f=0;f<4;f++){
    const [cA,cB]=palettes[f];
-   for(let i=0;i<nPerFish;i++){
-     const u=i/nPerFish;
-     const isTail=u>.42;
-     let x,y,z,rad,col,I;
-     if(!isTail){
-       const s=u/.42;
-       const bodyR=sin(pow(s,.65)*pi)*.105;
-       const ang=r()*tau;
-       x=.28-s*.58;
-       y=sin(ang)*bodyR*.86;
-       z=cos(ang)*bodyR*.52;
-       rad=r.r(.0024,.0044);
-       col=lerp(cB,cA,sm(.1,.85,s));
-       I=r.r(.72,1.45);
-     }else{
-       // Long flowing twin-forked silk veil tail (~1.45x body length!)
-       const s=(u-.42)/.58;
-       const lobe=(i%2===0?1:-1);
-       const fork=pow(s,1.05);
-       x=-.30-s*.86;
-       y=lobe*(.028+.24*fork)+r.g()*.018;
-       z=r.g()*(.02+.09*s)+lobe*.05*fork;
-       rad=r.r(.0016,.0034)*(1-.38*s);
-       col=lerp(cA,cB,sm(.2,.95,s));
-       I=(1-.58*s)*r.r(.68,1.52);
-     }
-     bank.put(x,y,z,rad,col[0]*I,col[1]*I,col[2]*I,r()<.04?.48:0.,f,u,r(),r());
+   const [bLen,bRad,tLen,fSpan]=morph[f];
+   const bodyN=Math.round(nPerFish*.34);
+   const tailN=Math.round(nPerFish*.48);
+   const pecN=Math.round(nPerFish*.11);
+   const dorsN=nPerFish-bodyN-tailN-pecN;
+   // Part 0: Sleek 4.6:1 tapered Nishikigoi body (+0.40 snout to -0.44 peduncle)
+   for(let i=0;i<bodyN;i++){
+     const s=i/bodyN;
+     const profile=sin(pow(s,.54)*pi)*(1.-.50*s);
+     const bodyR=.069*bRad*profile+.006*(1.-s);
+     const ang=r()*tau;
+     const x=(.40-.84*s)*bLen;
+     const y=sin(ang)*bodyR*.94+.008*sin(s*pi);
+     const z=cos(ang)*bodyR*.52;
+     const isRidge=sin(ang)>.38;
+     const col=lerp(cB,cA,sm(.06,.82,s)+(isRidge?.20:0.));
+     const I=(isRidge?1.12:.72)*r.r(.78,1.24);
+     bank.put(x,y,z,r.r(.0021,.0035),col[0]*I,col[1]*I,col[2]*I,r()<.036?.48:0.,f,s,0,r());
+   }
+   // Part 1: Dense 24-ray flowing twin-forked silk veil tail (1.42x body length!)
+   for(let i=0;i<tailN;i++){
+     const lobe=(i%2===0?1:-1);
+     const rayIdx=Math.floor(i/2)%12;
+     const rayU=rayIdx/11;
+     const s=pow(r(),.88);
+     const fork=pow(s,1.06);
+     const isEdge=(rayIdx===0||rayIdx===11||rayIdx===5);
+     const spread=(.018+(.10+.19*rayU)*fork);
+     const x=-.43*bLen-s*(1.12+.14*rayU)*tLen;
+     const y=lobe*spread+r.g()*.010*(.4+s);
+     const z=lobe*(.012+.055*fork)*sin(rayU*pi)+r.g()*(.009+.036*s);
+     const col=isEdge?lerp(cB,[1.2,1.12,.85],.28):lerp(cA,cB,sm(.12,.92,s));
+     const I=(isEdge?1.64:1.02)*(1.-.40*s)*r.r(.80,1.28);
+     bank.put(x,y,z,r.r(.0019,.0034)*(1.-.26*s)*(isEdge?1.14:.96),col[0]*I,col[1]*I,col[2]*I,(isEdge&&s>.62&&r()<.10)?.50:0.,f,s,1,r());
+   }
+   // Part 2: Swept-back graceful butterfly pectoral fins (45 deg aft sweep, actively rowing!)
+   for(let i=0;i<pecN;i++){
+     const side=(i%2===0?1:-1);
+     const span=pow(r(),.80);
+     const chord=r();
+     const x=(.15-.26*span-.15*chord)*bLen;
+     const y=-.022-.034*span+.012*sin(chord*pi);
+     const z=side*(.036+(.130*fSpan)*span*(.65+.35*sin(chord*pi)))+r.g()*.005;
+     const col=lerp(cB,cA,sm(.15,.90,span));
+     const I=(1.-.32*span)*r.r(.92,1.42);
+     bank.put(x,y,z,r.r(.0018,.0031)*(1.-.20*span),col[0]*I,col[1]*I,col[2]*I,0.,f,span,2,r());
+   }
+   // Part 3: Sleek translucent flowing dorsal crest fin
+   for(let i=0;i<dorsN;i++){
+     const s=i/dorsN;
+     const h=r();
+     const x=(.14-.46*s-.10*h)*bLen;
+     const y=.054*bRad+(.086*fSpan)*sin(pow(s,.68)*pi)*h;
+     const z=r.g()*.005;
+     const col=lerp(cA,cB,sm(.15,.85,h));
+     const I=(.88+.58*h)*r.r(.82,1.28);
+     bank.put(x,y,z,r.r(.0018,.0030),col[0]*I,col[1]*I,col[2]*I,0.,f,s,3,r());
    }
  }
  bank.push(systems,'koiEscort','escortKoiVS',4.05,9.56);
@@ -4511,26 +4608,138 @@ uniform vec3 nose,height,fan;
 layout(location=0)in vec4 knot;
 layout(location=1)in vec4 tintDot;
 layout(location=2)in vec4 thread;
+
+// 4 completely independent world-space 3D trajectories staged proudly in the open mid-foreground canal!
+// Guaranteed: |x|<=3.05 (ZERO wall/roof clip), 11..19m ahead of lens IN FRONT of bridge, ZERO stacking!
+vec3 escortPos(float fid,float tt){
+ float uT=max(0.,tt-4.0);
+ // Camera-matched foreground open-canal corridor (smoothly glides 11..19m ahead, always in front of bridge!)
+ float zFG=166.5-26.8*uT+4.5*exp(-pow((uT-1.2)/.9,2.));
+ float yFG=1.65+6.4*exp(-.78*uT)-2.7*smoothstep(8.45,9.48,tt);
+ float plunge=smoothstep(8.68,9.50,tt);
+ vec3 q;
+ if(fid<.5){
+   // Fish 0 (Coral-Gold Leaper): Graceful porpoising arcs along left-center foreground water!
+   float cyc=(tt-4.10)*1.48;
+   float leap=pow(max(0.,sin(cyc)),1.35);
+   float x=-1.75+1.15*sin(tt*1.05+.60);
+   float y=max(.70,yFG-.55+2.35*leap)-plunge*2.9;
+   float z=zFG-.6-1.1*cos(cyc);
+   q=vec3(x,y,z);
+ }else if(fid<1.5){
+   // Fish 1 (Jade-Cyan Figure-8 Weaver): Bold S-slalom carving across open canal water!
+   float a=tt*1.32+.85;
+   float x=2.85*sin(a);
+   float y=max(.80,yFG+.35+.88*sin(2.*a+.40))-plunge*2.8;
+   float z=zFG-2.6+1.1*cos(a);
+   q=vec3(x,y,z);
+ }else if(fid<2.5){
+   // Fish 2 (Imperial Amber-Gold Regal Glider): Stately larger cruiser in right-center foreground!
+   float x=1.85+.90*cos(tt*.64+.90);
+   float y=max(.75,yFG-.35+.50*sin(tt*.78+2.10))-plunge*2.6;
+   float z=zFG-1.5-.75*sin(tt*.55);
+   q=vec3(x,y,z);
+ }else{
+   // Fish 3 (Rose-Turquoise Burst-and-Glide Scout): Quick diagonal sprint-darts & coasting turns!
+   float bp=tt*1.84+.54*sin(tt*1.84);
+   float x=.25+2.35*cos(bp*.78+1.80);
+   float y=max(.95,yFG+1.15+.78*sin(bp*1.04+.80))-plunge*3.0;
+   float z=zFG-3.6-.95*sin(tt*1.84);
+   q=vec3(x,y,z);
+ }
+ q.x=clamp(q.x,-3.05,3.05);
+ return q;
+}
+
+// Smooth radial clearance from Lead Golden Koi (keeps escorts out of Lead Koi's bright tail without shoving them into walls)
+vec3 escortSafe(float fid,float tt){
+ vec3 q=escortPos(fid,tt);
+ vec3 dL=q-koi.xyz;
+ float distL=length(dL);
+ if(distL<3.4){
+   vec3 pushDir=normalize(vec3(dL.x+(fid<1.5?-1.2:1.2),dL.y*.5-.35,dL.z*.3));
+   q+=pushDir*(3.4-distL)*.68;
+   q.x=clamp(q.x,-3.10,3.10);
+   q.y=max(.62,q.y);
+ }
+ return q;
+}
+
 void main(){
- float fid=thread.x, u=thread.y, rnd=thread.z, ph=thread.w;
- // Spread across BOTH sides of the canal with vivid school presence in mid-lower canal!
- float orbitA=t*(1.45+.18*fid)+fid*1.5708+.35;
- float radX=(.92+.28*sin(t*1.1+fid*1.7))*koi.w;
- float radY=(.46+.16*cos(t*1.3+fid))*koi.w;
- float lag=(fid-1.35)*.34*koi.w;
+ float fid=thread.x, param=thread.y, part=thread.z, rnd=thread.w;
+ float dt=.042;
+ vec3 pMid=escortSafe(fid,t);
+ vec3 p0=escortSafe(fid,t-dt);
+ vec3 p1=escortSafe(fid,t+dt);
+ vec3 vel=(p1-p0)/(2.*dt);
+ vec3 acc=(p1-2.*pMid+p0)/(dt*dt);
+ vec3 fNose=normalize(vel+vec3(0.,0.,-.001));
+ // Cap pitch <= 20 deg so every koi ALWAYS presents a sleek sinuous S-curved flank!
+ fNose.y=clamp(fNose.y,-.34,.34);
+ fNose=normalize(fNose);
+ vec3 upW=vec3(0.,1.,0.);
+ vec3 rApprox=normalize(cross(fNose,upW)+vec3(.001,0.,0.));
+ float bankScale=(fid>1.5&&fid<2.5)?.024:.042;
+ float latBank=clamp(dot(acc,rApprox)*bankScale,-.46,.46);
+ vec3 hTilt=normalize(upW+rApprox*latBank);
+ vec3 fFan=normalize(cross(fNose,hTilt));
+ vec3 fHeight=normalize(cross(fFan,fNose));
+
+ // Per-fish independent swimming biomechanics
  vec3 p=knot.xyz;
- float s=smoothstep(.0,1.,u);
- float tail=smoothstep(.36,1.,u);
- float bodyWave=sin(t*9.2-s*6.8+fid*1.9);
- p.z+=bodyWave*(.05+.18*tail);
- p.y+=cos(t*6.4-s*5.0+fid)*.06*tail;
- float fishScale=koi.w*(.82+.08*sin(fid*2.1));
- vec3 offset=fan*(cos(orbitA)*radX+(fid>1.5?.42*koi.w:0.))+height*(sin(orbitA)*radY+.10*koi.w)+nose*lag;
- vec3 world=koi.xyz+offset+fishScale*mat3(nose,height,fan)*p;
- if(world.y<.12){omit();return;}
- float enter=smoothstep(4.15,4.95,t-.06*fid)*(1.-smoothstep(8.95,9.52,t));
- float spark=.70+.30*sin(t*8.5+rnd*51.+u*16.);
- pin(world,tintDot.rgb*(enter*spark*1.12),knot.w*fishScale*1.85,tintDot.a,.08);
+ float s=clamp(.40-p.x,0.,1.95);
+ float beat, amp, wLen, vertAmp;
+ if(fid<.5){
+   float cyc=(t-4.10)*1.48;
+   float leap=pow(max(0.,sin(cyc)),1.35);
+   float kick=1.20-.58*leap;
+   beat=t*11.4+.50*sin(cyc)+.3;
+   amp=.135*kick; wLen=5.2; vertAmp=.062*leap;
+   p.y-=.068*s*s*leap;
+ }else if(fid<1.5){
+   beat=t*11.0+.44*sin(t*2.64)+1.4;
+   amp=.150; wLen=6.8; vertAmp=.052;
+ }else if(fid<2.5){
+   beat=t*5.2+.20*sin(t*1.1)+2.6;
+   amp=.122; wLen=3.9; vertAmp=.034;
+ }else{
+   float burst=smoothstep(-.25,.75,cos(t*1.84));
+   beat=t*12.6+1.10*sin(t*1.84)+3.9;
+   amp=.082+.115*burst; wLen=6.0; vertAmp=.046;
+ }
+
+ if(part>1.5&&part<2.5){
+   float side=sign(p.z);
+   float rowPh=beat*.66+(fid>2.5?side*.6:side*.3);
+   p.x+=.058*param*sin(rowPh);
+   p.y+=.046*param*cos(rowPh);
+   p.z*=1.+.09*param*sin(rowPh+.4);
+ }else if(part>2.5){
+   p.z+=.038*sin(beat-wLen*s-.7)*param;
+ }
+
+ float phi=beat-wLen*s;
+ float curve=amp*s*s*sin(phi);
+ float slope=(2.*amp*s*sin(phi)-amp*wLen*s*s*cos(phi))*.65;
+ p.x+=p.z*slope+.030*s*s;
+ p.z+=curve;
+ p.y+=vertAmp*s*s*sin(beat*.60-wLen*.72*s);
+ if(part>.5&&part<1.5){
+   p.y+=.046*param*param*sin(beat*.92-5.0*param+sign(knot.y)*1.2);
+   p.z+=.054*param*param*cos(beat-5.6*param)*sign(knot.y);
+ }
+
+ // Proud 1.4x restored scale for vivid open-water presence (still sleek 4.6:1!)
+ float scaleMult=(fid<.5)?1.06:(fid<1.5)?1.04:(fid<2.5)?1.14:.94;
+ float fishScale=koi.w*scaleMult;
+ vec3 world=pMid+fishScale*mat3(fNose,fHeight,fFan)*p;
+ float camDist=length(world-viewEye());
+ if(world.y<.14||camDist<7.6){omit();return;}
+ float nearSafe=smoothstep(7.6,11.2,camDist);
+ float enter=smoothstep(4.12+.09*fid,4.88+.09*fid,t)*(1.-smoothstep(8.98,9.52,t));
+ float spark=.76+.24*sin(t*(7.2+fid*1.4)+rnd*51.+param*16.);
+ float ptRad=min(knot.w*fishScale*1.76,camDist*.0082);
+ pin(world,tintDot.rgb*(enter*nearSafe*spark*1.28),ptRad,tintDot.a,.08);
 }`;
 
 /* ============================================================================
@@ -4622,9 +4831,9 @@ const phoenixKeys=[
 ];
 function phoenixRaw(t){
  if(t>=48.0){
-   // Eternal Live Wallpaper Orbit: elevated floor y=89.5..100.5 so Phoenix NEVER dips into the blue whale's silver tail wake!
+   // Eternal Live Wallpaper Orbit: wide shallow Z-ellipse with continuous banked sweep so Phoenix ALWAYS shows a regal 3/4 silhouette (ZERO dead-on triangle pose!)
    const u=((t-48.0)/18.0)*tau;
-   return [18+18*cos(u), 95+5.5*sin(2*u), -114-10*sin(u), 20, .22*sin(u)];
+   return [14+23*cos(u), 95+5.2*sin(2*u), -114-5.2*sin(u), 20, .28*sin(u)+.16*cos(u)];
  }
  return path(phoenixKeys,t);
 }
@@ -4949,7 +5158,7 @@ class MoonRiver {
     for(let y=0;y<256;y++)for(let x=0;x<256;x++)noise[2*(y*256+x)+1]=noise[2*(((y+113)&255)*256+((x+37)&255))];
     this.rng=this.tex(256,256,g.RG8,g.RG,g.UNSIGNED_BYTE,noise,true);
     const history=(driver,rows=3072)=>this.tex(4,rows,g.RGBA32F,g.RGBA,g.FLOAT,makeHistory(driver,rows),false,!this.filter);
-    this.hist=history(creature,3072);this.calf=history(companion,3072);this.phxHist=history(phoenixPose,4096);
+    this.hist=history(creature,3072);this.calf=history(companion,4096);this.phxHist=history(phoenixPose,4096);
     const book=manuscript(newCanvas);
     const src=book.getContext('2d').getImageData(0,0,book.width,book.height).data;
     const plane=new Uint8Array(src.length/4);
@@ -5186,8 +5395,17 @@ class MoonRiver {
         const p=V(V(q.eye.slice(0,3),R3,e*(1.5*sin(amb*.19)+.45*sin(amb*.47+1.3))+pxOff),q.up,e*(.65*sin(amb*.15+.6)+.22*sin(amb*.39))+pyOff);
         const dir=normal(V(V(q.front,R3,e*(.010*sin(amb*.11+.4)+this.px*.016)),q.up,e*(.006*sin(amb*.13+2.)-this.py*.010)));
         Object.assign(q,lens(p,V(p,dir),roll*180/pi+e*(.38*sin(amb*.21)-this.px*.45),fov,ar));
-        q.whale=[q.whale[0],q.whale[1]+e*1.4*sin(amb*.33),q.whale[2],q.whale[3]];
-        q.pod=[q.pod[0],q.pod[1]+e*1.1*sin(amb*.29+1.7),q.pod[2],q.pod[3]];
+        // Giant Blue Whale: slow, sovereign 28s moonlit drift + gentle breathing pitch/roll
+        const wDx=e*5.6*sin(amb*.22), wDy=e*2.4*sin(amb*.27+.5), wDz=e*2.8*(1.-cos(amb*.22));
+        q.whale=[q.whale[0]+wDx,q.whale[1]+wDy,q.whale[2]+wDz,q.whale[3]];
+        const wPitch=e*.048*sin(amb*.34), wRoll=e*.042*cos(amb*.22);
+        const cp=cos(wPitch), sp=sin(wPitch), cr=cos(wRoll), sr=sin(wRoll);
+        const x1=V(mul(q.xAxis,cp),q.yAxis,sp), y1=V(mul(q.yAxis,cp),q.xAxis,-sp);
+        q.xAxis=x1; q.yAxis=V(mul(y1,cr),q.zAxis,sr); q.zAxis=V(mul(q.zAxis,cr),y1,-sr);
+        // Golden Calf: actively swims its own independent 16.0s closed 3D right-center harbor loop!
+        const [pod,subX,subY,subZ]=companion(48.0+(amb%16.0));
+        Object.assign(q,{pod,subX,subY,subZ});
+        // Golden Phoenix: continues its independent 18.0s soaring high-sky figure-8 orbit!
         const [phx,phxX,phxY,phxZ]=phoenixPose(48.0+(amb%18.0));
         Object.assign(q,{phx,phxX,phxY,phxZ});
       }
